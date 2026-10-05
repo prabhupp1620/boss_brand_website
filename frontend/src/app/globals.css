@@ -1,0 +1,2443 @@
+@import "tailwindcss";
+
+/*
+ * Theme is driven by data-theme on <html>, set by an inline pre-hydration
+ * script (see src/components/theme/theme-script.tsx). Matches the approach in
+ * next/docs "Preventing Flash Before Hydration".
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+
+/* ==========================================================================
+   0. PALETTES
+   Each palette defines the same set of `--p-*` variables. The token layer
+   below reads only from these, so swapping palettes is one attribute on
+   <html data-palette="..."> — no component changes.
+
+   Add a palette: copy a block, change the values, register it in
+   src/data/palettes.ts. Preview and switch live at /dev/palettes.
+
+   Contrast is checked per palette. In Option 1, Champagne Gold on the
+   off-white background is 2.24:1 and FAILS AA, so gold is a fill and
+   dark-surface colour only; `--p-gold-ink` is the text-safe gold (5.47:1).
+   ========================================================================== */
+
+
+/* ---- design-1 — Deep Navy + Champagne Gold + Off-White */
+:root,
+[data-palette="design-1"] {
+  --p-navy-50: #ecece9;
+  --p-navy-100: #dddedd;
+  --p-navy-200: #c7cacb;
+  --p-navy-300: #afb4b8;
+  --p-navy-400: #979ea4;
+  --p-navy-500: #7a848d;
+  --p-navy-600: #5d6975;
+  --p-navy-700: #414f5e;
+  --p-navy-800: #29394a;
+  --p-navy-900: #15273b;
+  --p-navy-950: #071A2F;
+  --p-gold-100: #f7f2e1;
+  --p-gold-200: #eee1ba;
+  --p-gold-300: #e1cc88;
+  --p-gold-400: #d5b657;
+  --p-gold-500: #C9A227;
+  --p-gold-600: #a58520;
+  --p-gold-700: #7d6418;
+  --p-gold-ink: #7d6418;
+  --p-accent-on-dark: #c9a227;
+  --p-accent-foreground: #071A2F;
+  --p-accent-hover: #d5b657; /* lighter */
+  --p-accent-2: #feab64;
+  --p-accent-2-on-dark: #feab64;
+  --p-bg: #F7F6F2;
+  --p-surface: #ecece9;
+  --p-raised: #ffffff;
+  --p-border: #dddedd;
+  --p-border-strong: #c7cacb;
+  --p-muted: #596571;
+  --p-fg: #071A2F;
+  --p-inverse: #071A2F;
+  --p-secondary: #342e61;
+  --p-inverse-raised: #202948;
+  --p-inverse-muted: #7f8891;
+  --shadow-brand: rgb(7 26 47 / 0.28);
+  --shadow-accent: rgb(201 162 39 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #C9A227 0%, #feab64 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #14203d 0%, #071A2F 58%), linear-gradient(160deg, rgb(201 162 39 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(52 46 97 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(254 171 100 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(52 46 97 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(254 171 100 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #c9a227 0%, #feab64 100%);
+}
+/* contrast  invMuted/primary 4.9  white/primary 17.5  accent/primary 7.2  fg/bg 16.2  accentFg/fill 7.25  hover/accentFg 8.90  ink/surface 4.8  muted/surface 5.0 */
+
+/* ---- design-2 — Midnight Black + Metallic Gold + Ivory */
+[data-palette="design-2"] {
+  --p-navy-50: #efede7;
+  --p-navy-100: #e0ded8;
+  --p-navy-200: #cac9c4;
+  --p-navy-300: #b2b2ad;
+  --p-navy-400: #9a9a97;
+  --p-navy-500: #7e7e7b;
+  --p-navy-600: #616260;
+  --p-navy-700: #444545;
+  --p-navy-800: #2c2e2f;
+  --p-navy-900: #191b1d;
+  --p-navy-950: #0B0D0F;
+  --p-gold-100: #f9f4e3;
+  --p-gold-200: #f1e5bf;
+  --p-gold-300: #e7d391;
+  --p-gold-400: #ddc163;
+  --p-gold-500: #D4AF37;
+  --p-gold-600: #ae902d;
+  --p-gold-700: #7b6520;
+  --p-gold-ink: #7b6520;
+  --p-accent-on-dark: #d4af37;
+  --p-accent-foreground: #0B0D0F;
+  --p-accent-hover: #ddc163; /* lighter */
+  --p-accent-2: #ffb06b;
+  --p-accent-2-on-dark: #ffb06b;
+  --p-bg: #FAF8F1;
+  --p-surface: #efede7;
+  --p-raised: #ffffff;
+  --p-border: #e0ded8;
+  --p-border-strong: #cac9c4;
+  --p-muted: #616260;
+  --p-fg: #0B0D0F;
+  --p-inverse: #0B0D0F;
+  --p-secondary: #2d2d01;
+  --p-inverse-raised: #202113;
+  --p-inverse-muted: #838380;
+  --shadow-brand: rgb(11 13 15 / 0.28);
+  --shadow-accent: rgb(212 175 55 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #D4AF37 0%, #ffb06b 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #15160b 0%, #0B0D0F 58%), linear-gradient(160deg, rgb(212 175 55 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(45 45 1 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(255 176 107 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(45 45 1 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(255 176 107 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #d4af37 0%, #ffb06b 100%);
+}
+/* contrast  invMuted/primary 5.1  white/primary 19.5  accent/primary 9.3  fg/bg 18.3  accentFg/fill 9.26  hover/accentFg 11.02  ink/surface 4.8  muted/surface 5.2 */
+
+/* ---- design-3 — Royal Navy + Electric Blue + Cool White */
+[data-palette="design-3"] {
+  --p-navy-50: #edf0f4;
+  --p-navy-100: #dee2e8;
+  --p-navy-200: #c8ced7;
+  --p-navy-300: #b1b8c5;
+  --p-navy-400: #99a2b2;
+  --p-navy-500: #7c889c;
+  --p-navy-600: #606e86;
+  --p-navy-700: #435470;
+  --p-navy-800: #2b3e5e;
+  --p-navy-900: #182c4f;
+  --p-navy-950: #0A1F44;
+  --p-gold-100: #e0e9fc;
+  --p-gold-200: #b9cdf9;
+  --p-gold-300: #87a9f4;
+  --p-gold-400: #5585ef;
+  --p-gold-500: #2563EB;
+  --p-gold-600: #1e51c1;
+  --p-gold-700: #2461e6;
+  --p-gold-ink: #2461e6;
+  --p-accent-on-dark: #5585ef;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #1e51c1; /* darker */
+  --p-accent-2: #9067f6;
+  --p-accent-2-on-dark: #9770f7;
+  --p-bg: #F8FAFC;
+  --p-surface: #edf0f4;
+  --p-raised: #ffffff;
+  --p-border: #dee2e8;
+  --p-border-strong: #c8ced7;
+  --p-muted: #56657f;
+  --p-fg: #0A1F44;
+  --p-inverse: #0A1F44;
+  --p-secondary: #46297d;
+  --p-inverse-raised: #282b5f;
+  --p-inverse-muted: #818da0;
+  --shadow-brand: rgb(10 31 68 / 0.28);
+  --shadow-accent: rgb(37 99 235 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #2563EB 0%, #9067f6 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #1b2254 0%, #0A1F44 58%), linear-gradient(160deg, rgb(37 99 235 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(70 41 125 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(144 103 246 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(70 41 125 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(144 103 246 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #5585ef 0%, #9770f7 100%);
+}
+/* contrast  invMuted/primary 4.8  white/primary 16.2  accent/primary 3.1  fg/bg 15.5  accentFg/fill 5.17  hover/accentFg 6.99  ink/surface 4.7  muted/surface 5.2 */
+
+/* ---- design-4 — Graphite + Emerald + Porcelain */
+[data-palette="design-4"] {
+  --p-navy-50: #ebedeb;
+  --p-navy-100: #dcdedd;
+  --p-navy-200: #c8caca;
+  --p-navy-300: #b2b4b4;
+  --p-navy-400: #9b9e9e;
+  --p-navy-500: #808384;
+  --p-navy-600: #65686a;
+  --p-navy-700: #4a4e50;
+  --p-navy-800: #34373a;
+  --p-navy-900: #222529;
+  --p-navy-950: #14181C;
+  --p-gold-100: #ddede8;
+  --p-gold-200: #b2d5ca;
+  --p-gold-300: #7ab7a4;
+  --p-gold-400: #43997e;
+  --p-gold-500: #0E7C5A;
+  --p-gold-600: #0b664a;
+  --p-gold-700: #0d7756;
+  --p-gold-ink: #0d7756;
+  --p-accent-on-dark: #359174;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #0b664a; /* darker */
+  --p-accent-2: #668e4f;
+  --p-accent-2-on-dark: #668e4f;
+  --p-bg: #F5F7F5;
+  --p-surface: #ebedeb;
+  --p-raised: #ffffff;
+  --p-border: #dcdedd;
+  --p-border-strong: #c8caca;
+  --p-muted: #616466;
+  --p-fg: #14181C;
+  --p-inverse: #14181C;
+  --p-secondary: #02413a;
+  --p-inverse-raised: #172f2f;
+  --p-inverse-muted: #858889;
+  --shadow-brand: rgb(20 24 28 / 0.28);
+  --shadow-accent: rgb(14 124 90 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #0E7C5A 0%, #668e4f 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #0f2324 0%, #14181C 58%), linear-gradient(160deg, rgb(14 124 90 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(2 65 58 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(102 142 79 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(2 65 58 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(102 142 79 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #359174 0%, #668e4f 100%);
+}
+/* contrast  invMuted/primary 5.0  white/primary 17.8  accent/primary 3.4  fg/bg 16.6  accentFg/fill 5.19  hover/accentFg 6.97  ink/surface 4.7  muted/surface 5.1 */
+
+/* ---- design-5 — Espresso + Copper + Sand */
+[data-palette="design-5"] {
+  --p-navy-50: #eeebe5;
+  --p-navy-100: #e1ddd7;
+  --p-navy-200: #cecac4;
+  --p-navy-300: #b8b4ae;
+  --p-navy-400: #a39e99;
+  --p-navy-500: #8a847f;
+  --p-navy-600: #706a65;
+  --p-navy-700: #57504b;
+  --p-navy-800: #423a35;
+  --p-navy-900: #312924;
+  --p-navy-950: #241C17;
+  --p-gold-100: #f3e8e1;
+  --p-gold-200: #e3cbbb;
+  --p-gold-300: #d0a589;
+  --p-gold-400: #bc8058;
+  --p-gold-500: #a95c29;
+  --p-gold-600: #8b4b22;
+  --p-gold-700: #9f5627;
+  --p-gold-ink: #9f5627;
+  --p-accent-on-dark: #b87950;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #8b4b22; /* darker */
+  --p-accent-2: #c66d6d;
+  --p-accent-2-on-dark: #c66d6d;
+  --p-bg: #F8F5EF;
+  --p-surface: #eeebe5;
+  --p-raised: #ffffff;
+  --p-border: #e1ddd7;
+  --p-border-strong: #cecac4;
+  --p-muted: #68615c;
+  --p-fg: #241C17;
+  --p-inverse: #241C17;
+  --p-secondary: #573606;
+  --p-inverse-raised: #3e2e1a;
+  --p-inverse-muted: #8e8983;
+  --shadow-brand: rgb(36 28 23 / 0.28);
+  --shadow-accent: rgb(169 92 41 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #a95c29 0%, #c66d6d 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #322312 0%, #241C17 58%), linear-gradient(160deg, rgb(169 92 41 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(87 54 6 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(198 109 109 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(87 54 6 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(198 109 109 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #b87950 0%, #c66d6d 100%);
+}
+/* contrast  invMuted/primary 4.8  white/primary 16.8  accent/primary 3.4  fg/bg 15.4  accentFg/fill 4.94  hover/accentFg 6.72  ink/surface 4.6  muted/surface 5.1  [fill darkened 6% -> #a95c29] */
+
+/* ---- design-6 — Ink + Light Orange + White */
+[data-palette="design-6"] {
+  --p-navy-50: #f5f4f4;
+  --p-navy-100: #e5e5e4;
+  --p-navy-200: #d0d0cf;
+  --p-navy-300: #b9b8b7;
+  --p-navy-400: #a2a09f;
+  --p-navy-500: #868482;
+  --p-navy-600: #6a6765;
+  --p-navy-700: #4e4b48;
+  --p-navy-800: #373330;
+  --p-navy-900: #24201c;
+  --p-navy-950: #16120E;
+  --p-gold-100: #fef0e4;
+  --p-gold-200: #fedcc1;
+  --p-gold-300: #fdc394;
+  --p-gold-400: #fcaa67;
+  --p-gold-500: #FB923C;
+  --p-gold-600: #ce7831;
+  --p-gold-700: #a15d26;
+  --p-gold-ink: #a15d26;
+  --p-accent-on-dark: #fb923c;
+  --p-accent-foreground: #16120E;
+  --p-accent-hover: #fcaa67; /* lighter */
+  --p-accent-2: #ffaba2;
+  --p-accent-2-on-dark: #ffaba2;
+  --p-bg: #FFFFFF;
+  --p-surface: #f5f4f4;
+  --p-raised: #ffffff;
+  --p-border: #e5e5e4;
+  --p-border-strong: #d0d0cf;
+  --p-muted: #6a6765;
+  --p-fg: #16120E;
+  --p-inverse: #16120E;
+  --p-secondary: #462c00;
+  --p-inverse-raised: #302412;
+  --p-inverse-muted: #8b8987;
+  --shadow-brand: rgb(22 18 14 / 0.28);
+  --shadow-accent: rgb(251 146 60 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #FB923C 0%, #ffaba2 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #23190a 0%, #16120E 58%), linear-gradient(160deg, rgb(251 146 60 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(70 44 0 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(255 171 162 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(70 44 0 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(255 171 162 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #fb923c 0%, #ffaba2 100%);
+}
+/* contrast  invMuted/primary 5.3  white/primary 18.6  accent/primary 8.2  fg/bg 18.6  accentFg/fill 8.23  hover/accentFg 9.84  ink/surface 4.7  muted/surface 5.1 */
+
+/* ---- design-7 — Midnight Indigo + Violet + Frost */
+[data-palette="design-7"] {
+  --p-navy-50: #edebf6;
+  --p-navy-100: #dedce9;
+  --p-navy-200: #cac7d6;
+  --p-navy-300: #b3b0c2;
+  --p-navy-400: #9c99ad;
+  --p-navy-500: #817e95;
+  --p-navy-600: #66627c;
+  --p-navy-700: #4a4764;
+  --p-navy-800: #343050;
+  --p-navy-900: #221e3f;
+  --p-navy-950: #141033;
+  --p-gold-100: #ede3fc;
+  --p-gold-200: #d5c0f9;
+  --p-gold-300: #b793f5;
+  --p-gold-400: #9965f1;
+  --p-gold-500: #7C3AED;
+  --p-gold-600: #6630c2;
+  --p-gold-700: #7c3aed;
+  --p-gold-ink: #7c3aed;
+  --p-accent-on-dark: #9965f1;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #6630c2; /* darker */
+  --p-accent-2: #c542d6;
+  --p-accent-2-on-dark: #c74ad8;
+  --p-bg: #F7F5FF;
+  --p-surface: #edebf6;
+  --p-raised: #ffffff;
+  --p-border: #dedce9;
+  --p-border-strong: #cac7d6;
+  --p-muted: #615e78;
+  --p-fg: #141033;
+  --p-inverse: #141033;
+  --p-secondary: #4b185a;
+  --p-inverse-raised: #301c48;
+  --p-inverse-muted: #868399;
+  --shadow-brand: rgb(20 16 51 / 0.28);
+  --shadow-accent: rgb(124 58 237 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #7C3AED 0%, #c542d6 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #23123e 0%, #141033 58%), linear-gradient(160deg, rgb(124 58 237 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(75 24 90 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(197 66 214 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(75 24 90 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(197 66 214 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #9965f1 0%, #c74ad8 100%);
+}
+/* contrast  invMuted/primary 5.0  white/primary 18.2  accent/primary 3.2  fg/bg 16.9  accentFg/fill 5.70  hover/accentFg 7.59  ink/surface 4.8  muted/surface 5.3 */
+
+/* ---- design-8 — Deep Teal + Aqua + Mist */
+[data-palette="design-8"] {
+  --p-navy-50: #e7efed;
+  --p-navy-100: #d8e1e0;
+  --p-navy-200: #c3cecd;
+  --p-navy-300: #abb9b7;
+  --p-navy-400: #94a4a2;
+  --p-navy-500: #778b89;
+  --p-navy-600: #5b726f;
+  --p-navy-700: #3f5956;
+  --p-navy-800: #274441;
+  --p-navy-900: #143430;
+  --p-navy-950: #062723;
+  --p-gold-100: #ddedec;
+  --p-gold-200: #b1d6d3;
+  --p-gold-300: #79b8b3;
+  --p-gold-400: #419a93;
+  --p-gold-500: #0b7e74;
+  --p-gold-600: #09675f;
+  --p-gold-700: #0a766d;
+  --p-gold-ink: #0a766d;
+  --p-accent-on-dark: #3c9890;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #09675f; /* darker */
+  --p-accent-2: #2393aa;
+  --p-accent-2-on-dark: #2c97ad;
+  --p-bg: #F2F8F7;
+  --p-surface: #e7efed;
+  --p-raised: #ffffff;
+  --p-border: #d8e1e0;
+  --p-border-strong: #c3cecd;
+  --p-muted: #4d6663;
+  --p-fg: #062723;
+  --p-inverse: #062723;
+  --p-secondary: #024756;
+  --p-inverse-raised: #0e3b3d;
+  --p-inverse-muted: #7c908d;
+  --shadow-brand: rgb(6 39 35 / 0.28);
+  --shadow-accent: rgb(11 126 116 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #0b7e74 0%, #2393aa 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #053031 0%, #062723 58%), linear-gradient(160deg, rgb(11 126 116 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(2 71 86 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(35 147 170 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(2 71 86 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(35 147 170 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #3c9890 0%, #2c97ad 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 15.9  accent/primary 3.2  fg/bg 14.8  accentFg/fill 4.94  hover/accentFg 6.74  ink/surface 4.7  muted/surface 5.3  [fill darkened 15% -> #0b7e74] */
+
+/* ---- design-9 — Oxblood + Crimson + Bone */
+[data-palette="design-9"] {
+  --p-navy-50: #f1ecea;
+  --p-navy-100: #e3dddc;
+  --p-navy-200: #d1c8c8;
+  --p-navy-300: #bcb1b1;
+  --p-navy-400: #a79a9b;
+  --p-navy-500: #8e7e81;
+  --p-navy-600: #766266;
+  --p-navy-700: #5d464b;
+  --p-navy-800: #482f35;
+  --p-navy-900: #371d23;
+  --p-navy-950: #2B0F16;
+  --p-gold-100: #f6e1e4;
+  --p-gold-200: #ebbac1;
+  --p-gold-300: #dc8894;
+  --p-gold-400: #ce5767;
+  --p-gold-500: #C0273C;
+  --p-gold-600: #9d2031;
+  --p-gold-700: #c0273c;
+  --p-gold-ink: #c0273c;
+  --p-accent-on-dark: #d05f6f;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #9d2031; /* darker */
+  --p-accent-2: #cc5f00;
+  --p-accent-2-on-dark: #ce650a;
+  --p-bg: #FAF6F4;
+  --p-surface: #f1ecea;
+  --p-raised: #ffffff;
+  --p-border: #e3dddc;
+  --p-border-strong: #d1c8c8;
+  --p-muted: #715e61;
+  --p-fg: #2B0F16;
+  --p-inverse: #2B0F16;
+  --p-secondary: #5a2410;
+  --p-inverse-raised: #431f1c;
+  --p-inverse-muted: #938385;
+  --shadow-brand: rgb(43 15 22 / 0.28);
+  --shadow-accent: rgb(192 39 60 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #C0273C 0%, #cc5f00 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #381514 0%, #2B0F16 58%), linear-gradient(160deg, rgb(192 39 60 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(90 36 16 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(204 95 0 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(90 36 16 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(204 95 0 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #d05f6f 0%, #ce650a 100%);
+}
+/* contrast  invMuted/primary 4.9  white/primary 17.8  accent/primary 3.0  fg/bg 16.5  accentFg/fill 5.84  hover/accentFg 7.82  ink/surface 5.0  muted/surface 5.2 */
+
+/* ---- design-10 — Forest + Olive + Chalk */
+[data-palette="design-10"] {
+  --p-navy-50: #eaeee7;
+  --p-navy-100: #dae0d9;
+  --p-navy-200: #c6cec6;
+  --p-navy-300: #aebab1;
+  --p-navy-400: #97a59c;
+  --p-navy-500: #7b8c82;
+  --p-navy-600: #607469;
+  --p-navy-700: #445b50;
+  --p-navy-800: #2c473b;
+  --p-navy-900: #1a362a;
+  --p-navy-950: #0C2A1D;
+  --p-gold-100: #e6eddd;
+  --p-gold-200: #c6d5b2;
+  --p-gold-300: #9db77b;
+  --p-gold-400: #749944;
+  --p-gold-500: #4D7C0F;
+  --p-gold-600: #3f660c;
+  --p-gold-700: #48750e;
+  --p-gold-ink: #48750e;
+  --p-accent-on-dark: #749944;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #3f660c; /* darker */
+  --p-accent-2: #948502;
+  --p-accent-2-on-dark: #9d8f16;
+  --p-bg: #F4F7F0;
+  --p-surface: #eaeee7;
+  --p-raised: #ffffff;
+  --p-border: #dae0d9;
+  --p-border-strong: #c6cec6;
+  --p-muted: #52685c;
+  --p-fg: #0C2A1D;
+  --p-inverse: #0C2A1D;
+  --p-secondary: #044c4d;
+  --p-inverse-raised: #123e36;
+  --p-inverse-muted: #809187;
+  --shadow-brand: rgb(12 42 29 / 0.28);
+  --shadow-accent: rgb(77 124 15 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #4D7C0F 0%, #948502 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #0a342a 0%, #0C2A1D 58%), linear-gradient(160deg, rgb(77 124 15 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(4 76 77 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(148 133 2 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(4 76 77 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(148 133 2 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #749944 0%, #9d8f16 100%);
+}
+/* contrast  invMuted/primary 4.6  white/primary 15.4  accent/primary 3.1  fg/bg 14.2  accentFg/fill 4.99  hover/accentFg 6.74  ink/surface 4.7  muted/surface 5.1 */
+
+/* ---- design-11 — Slate + Rose Gold + Pearl */
+[data-palette="design-11"] {
+  --p-navy-50: #f0eded;
+  --p-navy-100: #e2dfe0;
+  --p-navy-200: #cecbcc;
+  --p-navy-300: #b7b5b7;
+  --p-navy-400: #a19fa2;
+  --p-navy-500: #878488;
+  --p-navy-600: #6c6a6f;
+  --p-navy-700: #514f55;
+  --p-navy-800: #3b3940;
+  --p-navy-900: #29272f;
+  --p-navy-950: #1C1A22;
+  --p-gold-100: #f1e9ea;
+  --p-gold-200: #e0cccf;
+  --p-gold-300: #c9a7ac;
+  --p-gold-400: #b38289;
+  --p-gold-500: #9d5f68;
+  --p-gold-600: #814e55;
+  --p-gold-700: #945962;
+  --p-gold-ink: #945962;
+  --p-accent-on-dark: #ad7980;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #814e55; /* darker */
+  --p-accent-2: #bf765b;
+  --p-accent-2-on-dark: #bf765b;
+  --p-bg: #FAF7F7;
+  --p-surface: #f0eded;
+  --p-raised: #ffffff;
+  --p-border: #e2dfe0;
+  --p-border-strong: #cecbcc;
+  --p-muted: #636166;
+  --p-fg: #1C1A22;
+  --p-inverse: #1C1A22;
+  --p-secondary: #5d2a24;
+  --p-inverse-raised: #3b282b;
+  --p-inverse-muted: #8b898d;
+  --shadow-brand: rgb(28 26 34 / 0.28);
+  --shadow-accent: rgb(157 95 104 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #9d5f68 0%, #bf765b 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #2e1e23 0%, #1C1A22 58%), linear-gradient(160deg, rgb(157 95 104 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(93 42 36 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(191 118 91 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(93 42 36 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(191 118 91 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #ad7980 0%, #bf765b 100%);
+}
+/* contrast  invMuted/primary 5.0  white/primary 17.2  accent/primary 3.5  fg/bg 16.2  accentFg/fill 4.92  hover/accentFg 6.66  ink/surface 4.7  muted/surface 5.3  [fill darkened 14% -> #9d5f68] */
+
+/* ---- design-12 — Steel Navy + Sky + Cloud */
+[data-palette="design-12"] {
+  --p-navy-50: #ecf0f5;
+  --p-navy-100: #dee4eb;
+  --p-navy-200: #cbd3dd;
+  --p-navy-300: #b5c0cd;
+  --p-navy-400: #a0adbd;
+  --p-navy-500: #8696aa;
+  --p-navy-600: #6c7f98;
+  --p-navy-700: #526885;
+  --p-navy-800: #3c5575;
+  --p-navy-900: #2b4568;
+  --p-navy-950: #1E3A5F;
+  --p-gold-100: #e3f6fe;
+  --p-gold-200: #bfeafd;
+  --p-gold-300: #92dbfb;
+  --p-gold-400: #64ccfa;
+  --p-gold-500: #38BDF8;
+  --p-gold-600: #2e9bcb;
+  --p-gold-700: #227195;
+  --p-gold-ink: #227195;
+  --p-accent-on-dark: #38bdf8;
+  --p-accent-foreground: #1E3A5F;
+  --p-accent-hover: #64ccfa; /* lighter */
+  --p-accent-2: #2edde9;
+  --p-accent-2-on-dark: #2edde9;
+  --p-bg: #F6F9FC;
+  --p-surface: #ecf0f5;
+  --p-raised: #ffffff;
+  --p-border: #dee4eb;
+  --p-border-strong: #cbd3dd;
+  --p-muted: #4e6482;
+  --p-fg: #1E3A5F;
+  --p-inverse: #1E3A5F;
+  --p-secondary: #5b499d;
+  --p-inverse-raised: #3c467b;
+  --p-inverse-muted: #99a7b8;
+  --shadow-brand: rgb(30 58 95 / 0.28);
+  --shadow-accent: rgb(56 189 248 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #38BDF8 0%, #2edde9 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #2f3e70 0%, #1E3A5F 58%), linear-gradient(160deg, rgb(56 189 248 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(91 73 157 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(46 221 233 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(91 73 157 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(46 221 233 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #38bdf8 0%, #2edde9 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 11.5  accent/primary 5.4  fg/bg 10.9  accentFg/fill 5.37  hover/accentFg 6.33  ink/surface 4.7  muted/surface 5.3 */
+
+/* ---- design-13 — Petrol Teal + Amber + Frost */
+[data-palette="design-13"] {
+  --p-navy-50: #e8f1f3;
+  --p-navy-100: #d8e6ea;
+  --p-navy-200: #c2d8de;
+  --p-navy-300: #aac7d0;
+  --p-navy-400: #92b7c2;
+  --p-navy-500: #75a4b2;
+  --p-navy-600: #5790a1;
+  --p-navy-700: #3a7d91;
+  --p-navy-800: #226d83;
+  --p-navy-900: #0f6078;
+  --p-navy-950: #005670;
+  --p-gold-100: #fff6e5;
+  --p-gold-200: #ffebc3;
+  --p-gold-300: #ffdd99;
+  --p-gold-400: #ffcf6e;
+  --p-gold-500: #FFC145;
+  --p-gold-600: #d19e39;
+  --p-gold-700: #856424;
+  --p-gold-ink: #856424;
+  --p-accent-on-dark: #ffc145;
+  --p-accent-foreground: #005670;
+  --p-accent-hover: #ffcf6e; /* lighter */
+  --p-accent-2: #ffaf80;
+  --p-accent-2-on-dark: #ffb183;
+  --p-bg: #F3F8F9;
+  --p-surface: #e8f1f3;
+  --p-raised: #ffffff;
+  --p-border: #d8e6ea;
+  --p-border-strong: #c2d8de;
+  --p-muted: #226d83;
+  --p-fg: #005670;
+  --p-inverse: #005670;
+  --p-secondary: #3b6cc3;
+  --p-inverse-raised: #1e6492;
+  --p-inverse-muted: #adc9d1;
+  --shadow-brand: rgb(0 86 112 / 0.28);
+  --shadow-accent: rgb(255 193 69 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #FFC145 0%, #ffaf80 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #115c87 0%, #005670 58%), linear-gradient(160deg, rgb(255 193 69 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(59 108 195 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(255 175 128 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(59 108 195 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(255 175 128 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #ffc145 0%, #ffb183 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 8.2  accent/primary 5.1  fg/bg 7.6  accentFg/fill 5.05  hover/accentFg 5.61  ink/surface 4.8  muted/surface 5.1 */
+
+/* ---- design-14 — Jet Black + Bright Gold + Cream */
+[data-palette="design-14"] {
+  --p-navy-50: #f2f0ea;
+  --p-navy-100: #e2e0db;
+  --p-navy-200: #cccbc6;
+  --p-navy-300: #b4b3af;
+  --p-navy-400: #9c9b97;
+  --p-navy-500: #7f7e7b;
+  --p-navy-600: #61615f;
+  --p-navy-700: #444442;
+  --p-navy-800: #2c2c2b;
+  --p-navy-900: #191818;
+  --p-navy-950: #0A0A0A;
+  --p-gold-100: #fdf6e6;
+  --p-gold-200: #fbebc6;
+  --p-gold-300: #f8dd9e;
+  --p-gold-400: #f5cf75;
+  --p-gold-500: #F2C14E;
+  --p-gold-600: #c69e40;
+  --p-gold-700: #83682a;
+  --p-gold-ink: #83682a;
+  --p-accent-on-dark: #f2c14e;
+  --p-accent-foreground: #0A0A0A;
+  --p-accent-hover: #f5cf75; /* lighter */
+  --p-accent-2: #ffaf77;
+  --p-accent-2-on-dark: #ffaf77;
+  --p-bg: #FDFBF5;
+  --p-surface: #f2f0ea;
+  --p-raised: #ffffff;
+  --p-border: #e2e0db;
+  --p-border-strong: #cccbc6;
+  --p-muted: #666663;
+  --p-fg: #0A0A0A;
+  --p-inverse: #0A0A0A;
+  --p-secondary: #2d2801;
+  --p-inverse-raised: #201e10;
+  --p-inverse-muted: #848380;
+  --shadow-brand: rgb(10 10 10 / 0.28);
+  --shadow-accent: rgb(242 193 78 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #F2C14E 0%, #ffaf77 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #141207 0%, #0A0A0A 58%), linear-gradient(160deg, rgb(242 193 78 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(45 40 1 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(255 175 119 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(45 40 1 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(255 175 119 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #f2c14e 0%, #ffaf77 100%);
+}
+/* contrast  invMuted/primary 5.2  white/primary 19.8  accent/primary 11.8  fg/bg 19.1  accentFg/fill 11.80  hover/accentFg 13.26  ink/surface 4.6  muted/surface 5.1 */
+
+/* ---- design-15 — Jet Black + Tiffany Blue + Ivory */
+[data-palette="design-15"] {
+  --p-navy-50: #eef0f0;
+  --p-navy-100: #dfe1e1;
+  --p-navy-200: #cacccc;
+  --p-navy-300: #b3b5b5;
+  --p-navy-400: #9c9d9d;
+  --p-navy-500: #808181;
+  --p-navy-600: #646565;
+  --p-navy-700: #484949;
+  --p-navy-800: #313232;
+  --p-navy-900: #1f1f1f;
+  --p-navy-950: #111111;
+  --p-gold-100: #ddf5f5;
+  --p-gold-200: #b1e9e7;
+  --p-gold-300: #78d9d6;
+  --p-gold-400: #40c9c5;
+  --p-gold-500: #0ABAB5;
+  --p-gold-600: #089994;
+  --p-gold-700: #067774;
+  --p-gold-ink: #067774;
+  --p-accent-on-dark: #0abab5;
+  --p-accent-foreground: #111111;
+  --p-accent-hover: #40c9c5; /* lighter */
+  --p-accent-2: #57ccf0;
+  --p-accent-2-on-dark: #57ccf0;
+  --p-bg: #F8FBFB;
+  --p-surface: #eef0f0;
+  --p-raised: #ffffff;
+  --p-border: #dfe1e1;
+  --p-border-strong: #cacccc;
+  --p-muted: #646565;
+  --p-fg: #111111;
+  --p-inverse: #111111;
+  --p-secondary: #00373e;
+  --p-inverse-raised: #14272a;
+  --p-inverse-muted: #858686;
+  --shadow-brand: rgb(17 17 17 / 0.28);
+  --shadow-accent: rgb(10 186 181 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #0ABAB5 0%, #57ccf0 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #0c1c1e 0%, #111111 58%), linear-gradient(160deg, rgb(10 186 181 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(0 55 62 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(87 204 240 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(0 55 62 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(87 204 240 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #0abab5 0%, #57ccf0 100%);
+}
+/* contrast  invMuted/primary 5.2  white/primary 18.9  accent/primary 7.8  fg/bg 18.1  accentFg/fill 7.83  hover/accentFg 9.33  ink/surface 4.7  muted/surface 5.1 */
+
+/* ---- design-16 — Bordeaux + Antique Gold + Cream */
+[data-palette="design-16"] {
+  --p-navy-50: #f3ede8;
+  --p-navy-100: #e8dddb;
+  --p-navy-200: #d8c8c8;
+  --p-navy-300: #c6b1b2;
+  --p-navy-400: #b49a9d;
+  --p-navy-500: #9f7e84;
+  --p-navy-600: #8a626a;
+  --p-navy-700: #744651;
+  --p-navy-800: #632f3c;
+  --p-navy-900: #551c2b;
+  --p-navy-950: #4A0E1E;
+  --p-gold-100: #f6efe2;
+  --p-gold-200: #ebdabc;
+  --p-gold-300: #dcbf8c;
+  --p-gold-400: #cea45c;
+  --p-gold-500: #C08A2E;
+  --p-gold-600: #9d7126;
+  --p-gold-700: #8a6321;
+  --p-gold-ink: #8a6321;
+  --p-accent-on-dark: #c08a2e;
+  --p-accent-foreground: #4A0E1E;
+  --p-accent-hover: #cea45c; /* lighter */
+  --p-accent-2: #b7b355;
+  --p-accent-2-on-dark: #b7b355;
+  --p-bg: #FBF7F2;
+  --p-surface: #f3ede8;
+  --p-raised: #ffffff;
+  --p-border: #e8dddb;
+  --p-border-strong: #d8c8c8;
+  --p-muted: #835962;
+  --p-fg: #4A0E1E;
+  --p-inverse: #4A0E1E;
+  --p-secondary: #772c00;
+  --p-inverse-raised: #61221c;
+  --p-inverse-muted: #a6878c;
+  --shadow-brand: rgb(74 14 30 / 0.28);
+  --shadow-accent: rgb(192 138 46 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #C08A2E 0%, #b7b355 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #571616 0%, #4A0E1E 58%), linear-gradient(160deg, rgb(192 138 46 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(119 44 0 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(183 179 85 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(119 44 0 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(183 179 85 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #c08a2e 0%, #b7b355 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 15.3  accent/primary 5.0  fg/bg 14.3  accentFg/fill 5.04  hover/accentFg 6.62  ink/surface 4.7  muted/surface 5.1 */
+
+/* ---- design-17 — Royal Purple + Gold + Lilac White */
+[data-palette="design-17"] {
+  --p-navy-50: #efecf3;
+  --p-navy-100: #e1dde8;
+  --p-navy-200: #cfc8d9;
+  --p-navy-300: #bab1c8;
+  --p-navy-400: #a69ab7;
+  --p-navy-500: #8d7ea3;
+  --p-navy-600: #74638f;
+  --p-navy-700: #5b477b;
+  --p-navy-800: #47306a;
+  --p-navy-900: #361e5c;
+  --p-navy-950: #2A1052;
+  --p-gold-100: #f9f4e3;
+  --p-gold-200: #f1e5bf;
+  --p-gold-300: #e7d391;
+  --p-gold-400: #ddc163;
+  --p-gold-500: #D4AF37;
+  --p-gold-600: #ae902d;
+  --p-gold-700: #7b6520;
+  --p-gold-ink: #7b6520;
+  --p-accent-on-dark: #d4af37;
+  --p-accent-foreground: #2A1052;
+  --p-accent-hover: #ddc163; /* lighter */
+  --p-accent-2: #b7d16b;
+  --p-accent-2-on-dark: #b7d16b;
+  --p-bg: #F8F6FB;
+  --p-surface: #efecf3;
+  --p-raised: #ffffff;
+  --p-border: #e1dde8;
+  --p-border-strong: #cfc8d9;
+  --p-muted: #6c5a88;
+  --p-fg: #2A1052;
+  --p-inverse: #2A1052;
+  --p-secondary: #6c0e6a;
+  --p-inverse-raised: #491861;
+  --p-inverse-muted: #9183a7;
+  --shadow-brand: rgb(42 16 82 / 0.28);
+  --shadow-accent: rgb(212 175 55 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #D4AF37 0%, #b7d16b 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #3c0f59 0%, #2A1052 58%), linear-gradient(160deg, rgb(212 175 55 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(108 14 106 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(183 209 107 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(108 14 106 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(183 209 107 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #d4af37 0%, #b7d16b 100%);
+}
+/* contrast  invMuted/primary 4.6  white/primary 16.2  accent/primary 7.7  fg/bg 15.1  accentFg/fill 7.72  hover/accentFg 9.18  ink/surface 4.8  muted/surface 5.2 */
+
+/* ---- design-18 — Navy + Coral + Porcelain */
+[data-palette="design-18"] {
+  --p-navy-50: #eceff4;
+  --p-navy-100: #dde2e8;
+  --p-navy-200: #c8cfd7;
+  --p-navy-300: #b0b9c5;
+  --p-navy-400: #99a4b3;
+  --p-navy-500: #7c8b9d;
+  --p-navy-600: #607187;
+  --p-navy-700: #445871;
+  --p-navy-800: #2c435f;
+  --p-navy-900: #193250;
+  --p-navy-950: #0B2545;
+  --p-gold-100: #ffeae8;
+  --p-gold-200: #ffd0cb;
+  --p-gold-300: #ffaea5;
+  --p-gold-400: #ff8c7f;
+  --p-gold-500: #FF6B5B;
+  --p-gold-600: #d1584b;
+  --p-gold-700: #ad493e;
+  --p-gold-ink: #ad493e;
+  --p-accent-on-dark: #ff6b5b;
+  --p-accent-foreground: #0B2545;
+  --p-accent-hover: #ff8c7f; /* lighter */
+  --p-accent-2: #ffa150;
+  --p-accent-2-on-dark: #ffa150;
+  --p-bg: #F7F9FC;
+  --p-surface: #eceff4;
+  --p-raised: #ffffff;
+  --p-border: #dde2e8;
+  --p-border-strong: #c8cfd7;
+  --p-muted: #52657c;
+  --p-fg: #0B2545;
+  --p-inverse: #0B2545;
+  --p-secondary: #44347f;
+  --p-inverse-raised: #283360;
+  --p-inverse-muted: #818fa1;
+  --shadow-brand: rgb(11 37 69 / 0.28);
+  --shadow-accent: rgb(255 107 91 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #FF6B5B 0%, #ffa150 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #1b2955 0%, #0B2545 58%), linear-gradient(160deg, rgb(255 107 91 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(68 52 127 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(255 161 80 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(68 52 127 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(255 161 80 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #ff6b5b 0%, #ffa150 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 15.4  accent/primary 5.5  fg/bg 14.6  accentFg/fill 5.50  hover/accentFg 6.82  ink/surface 4.8  muted/surface 5.2 */
+
+/* ---- design-19 — Charcoal + Bronze + Linen */
+[data-palette="design-19"] {
+  --p-navy-50: #edebe8;
+  --p-navy-100: #dfddda;
+  --p-navy-200: #cbc9c7;
+  --p-navy-300: #b5b3b1;
+  --p-navy-400: #9f9d9c;
+  --p-navy-500: #848382;
+  --p-navy-600: #6a6968;
+  --p-navy-700: #4f4f4e;
+  --p-navy-800: #393938;
+  --p-navy-900: #272727;
+  --p-navy-950: #1A1A1A;
+  --p-gold-100: #f0e9e4;
+  --p-gold-200: #ddcec0;
+  --p-gold-300: #c5aa93;
+  --p-gold-400: #ad8766;
+  --p-gold-500: #96653b;
+  --p-gold-600: #7b5330;
+  --p-gold-700: #8d5f37;
+  --p-gold-ink: #8d5f37;
+  --p-accent-on-dark: #a57b56;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #7b5330; /* darker */
+  --p-accent-2: #be7164;
+  --p-accent-2-on-dark: #be7164;
+  --p-bg: #F7F5F2;
+  --p-surface: #edebe8;
+  --p-raised: #ffffff;
+  --p-border: #dfddda;
+  --p-border-strong: #cbc9c7;
+  --p-muted: #61605f;
+  --p-fg: #1A1A1A;
+  --p-inverse: #1A1A1A;
+  --p-secondary: #4e3402;
+  --p-inverse-raised: #352c1a;
+  --p-inverse-muted: #898886;
+  --shadow-brand: rgb(26 26 26 / 0.28);
+  --shadow-accent: rgb(150 101 59 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #96653b 0%, #be7164 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #292113 0%, #1A1A1A 58%), linear-gradient(160deg, rgb(150 101 59 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(78 52 2 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(190 113 100 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(78 52 2 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(190 113 100 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #a57b56 0%, #be7164 100%);
+}
+/* contrast  invMuted/primary 4.9  white/primary 17.4  accent/primary 3.5  fg/bg 16.0  accentFg/fill 4.97  hover/accentFg 6.73  ink/surface 4.6  muted/surface 5.3  [fill darkened 11% -> #96653b] */
+
+/* ---- design-20 — Ocean Teal + Warm Sand + Frost */
+[data-palette="design-20"] {
+  --p-navy-50: #e7f1f3;
+  --p-navy-100: #d7e8ea;
+  --p-navy-200: #c2dbde;
+  --p-navy-300: #aacdd1;
+  --p-navy-400: #92bec3;
+  --p-navy-500: #75adb3;
+  --p-navy-600: #589ba3;
+  --p-navy-700: #3b8a93;
+  --p-navy-800: #237b86;
+  --p-navy-900: #0f707b;
+  --p-navy-950: #016773;
+  --p-gold-100: #fffaf2;
+  --p-gold-200: #fff4e1;
+  --p-gold-300: #ffeccb;
+  --p-gold-400: #ffe4b5;
+  --p-gold-500: #FFDCA0;
+  --p-gold-600: #d1b483;
+  --p-gold-700: #75654a;
+  --p-gold-ink: #75654a;
+  --p-accent-on-dark: #ffdca0;
+  --p-accent-foreground: #016773;
+  --p-accent-hover: #ffe4b5; /* lighter */
+  --p-accent-2: #f9b189;
+  --p-accent-2-on-dark: #fbcfb6;
+  --p-bg: #F2F8F9;
+  --p-surface: #e7f1f3;
+  --p-raised: #ffffff;
+  --p-border: #d7e8ea;
+  --p-border-strong: #c2dbde;
+  --p-muted: #0f707b;
+  --p-fg: #016773;
+  --p-inverse: #016773;
+  --p-secondary: #0384ca;
+  --p-inverse-raised: #0b7797;
+  --p-inverse-muted: #c7dee1;
+  --shadow-brand: rgb(1 103 115 / 0.28);
+  --shadow-accent: rgb(255 220 160 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #FFDCA0 0%, #f9b189 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #026f8b 0%, #016773 58%), linear-gradient(160deg, rgb(255 220 160 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(3 132 202 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(249 177 137 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(3 132 202 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(249 177 137 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #ffdca0 0%, #fbcfb6 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 6.6  accent/primary 5.0  fg/bg 6.1  accentFg/fill 5.02  hover/accentFg 5.34  ink/surface 4.9  muted/surface 5.0 */
+
+/* ---- design-21 — Raspberry + Champagne + Blush White */
+[data-palette="design-21"] {
+  --p-navy-50: #f6ecef;
+  --p-navy-100: #efdee4;
+  --p-navy-200: #e5cbd5;
+  --p-navy-300: #dab6c4;
+  --p-navy-400: #cfa1b3;
+  --p-navy-500: #c2889f;
+  --p-navy-600: #b56f8a;
+  --p-navy-700: #a85676;
+  --p-navy-800: #9d4165;
+  --p-navy-900: #953157;
+  --p-navy-950: #8E244D;
+  --p-gold-100: #fdf6e9;
+  --p-gold-200: #faebcc;
+  --p-gold-300: #f7dca8;
+  --p-gold-400: #f3ce83;
+  --p-gold-500: #F0C060;
+  --p-gold-600: #c59d4f;
+  --p-gold-700: #7d6432;
+  --p-gold-ink: #7d6432;
+  --p-accent-on-dark: #f0c060;
+  --p-accent-foreground: #8E244D;
+  --p-accent-hover: #f3ce83; /* lighter */
+  --p-accent-2: #c5cc6d;
+  --p-accent-2-on-dark: #c5cc6d;
+  --p-bg: #FBF5F7;
+  --p-surface: #f6ecef;
+  --p-raised: #ffffff;
+  --p-border: #efdee4;
+  --p-border-strong: #e5cbd5;
+  --p-muted: #9f4568;
+  --p-fg: #8E244D;
+  --p-inverse: #8E244D;
+  --p-secondary: #c04929;
+  --p-inverse-raised: #a43947;
+  --p-inverse-muted: #dbb8c6;
+  --shadow-brand: rgb(142 36 77 / 0.28);
+  --shadow-accent: rgb(240 192 96 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #F0C060 0%, #c5cc6d 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #9c2e43 0%, #8E244D 58%), linear-gradient(160deg, rgb(240 192 96 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(192 73 41 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(197 204 109 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(192 73 41 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(197 204 109 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #f0c060 0%, #c5cc6d 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 8.4  accent/primary 4.9  fg/bg 7.8  accentFg/fill 4.95  hover/accentFg 5.57  ink/surface 4.9  muted/surface 5.2 */
+
+/* ---- design-22 — Forest + Sage + Chalk */
+[data-palette="design-22"] {
+  --p-navy-50: #eaeeea;
+  --p-navy-100: #dbe0dd;
+  --p-navy-200: #c7cec9;
+  --p-navy-300: #b0b9b4;
+  --p-navy-400: #9aa59f;
+  --p-navy-500: #7e8c85;
+  --p-navy-600: #63736c;
+  --p-navy-700: #485a52;
+  --p-navy-800: #32463d;
+  --p-navy-900: #20352c;
+  --p-navy-950: #12291F;
+  --p-gold-100: #eaf1ee;
+  --p-gold-200: #cfdfd8;
+  --p-gold-300: #adc9bb;
+  --p-gold-400: #8bb29f;
+  --p-gold-500: #6A9C84;
+  --p-gold-600: #57806c;
+  --p-gold-700: #4c705f;
+  --p-gold-ink: #4c705f;
+  --p-accent-on-dark: #6a9c84;
+  --p-accent-foreground: #12291F;
+  --p-accent-hover: #8bb29f; /* lighter */
+  --p-accent-2: #8fb674;
+  --p-accent-2-on-dark: #8fb674;
+  --p-bg: #F4F7F4;
+  --p-surface: #eaeeea;
+  --p-raised: #ffffff;
+  --p-border: #dbe0dd;
+  --p-border-strong: #c7cec9;
+  --p-muted: #56675f;
+  --p-fg: #12291F;
+  --p-inverse: #12291F;
+  --p-secondary: #044c4e;
+  --p-inverse-raised: #163d38;
+  --p-inverse-muted: #83908a;
+  --shadow-brand: rgb(18 41 31 / 0.28);
+  --shadow-accent: rgb(106 156 132 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #6A9C84 0%, #8fb674 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #0e332c 0%, #12291F 58%), linear-gradient(160deg, rgb(106 156 132 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(4 76 78 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(143 182 116 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(4 76 78 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(143 182 116 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #6a9c84 0%, #8fb674 100%);
+}
+/* contrast  invMuted/primary 4.6  white/primary 15.4  accent/primary 4.9  fg/bg 14.3  accentFg/fill 4.92  hover/accentFg 6.58  ink/surface 4.7  muted/surface 5.1 */
+
+/* ---- design-23 — Dark Olive + Brass + Chalk */
+[data-palette="design-23"] {
+  --p-navy-50: #edede3;
+  --p-navy-100: #e0e1d4;
+  --p-navy-200: #ced0be;
+  --p-navy-300: #bbbca7;
+  --p-navy-400: #a7a98f;
+  --p-navy-500: #8f9272;
+  --p-navy-600: #777b56;
+  --p-navy-700: #606439;
+  --p-navy-800: #4c5121;
+  --p-navy-900: #3c420e;
+  --p-navy-950: #303600;
+  --p-gold-100: #faf2e4;
+  --p-gold-200: #f3e2c2;
+  --p-gold-300: #eacd97;
+  --p-gold-400: #e1b86b;
+  --p-gold-500: #D9A441;
+  --p-gold-600: #b28635;
+  --p-gold-700: #826227;
+  --p-gold-ink: #826227;
+  --p-accent-on-dark: #d9a441;
+  --p-accent-foreground: #303600;
+  --p-accent-hover: #e1b86b; /* lighter */
+  --p-accent-2: #ffaf82;
+  --p-accent-2-on-dark: #ffaf82;
+  --p-bg: #F6F6EE;
+  --p-surface: #edede3;
+  --p-raised: #ffffff;
+  --p-border: #e0e1d4;
+  --p-border-strong: #ced0be;
+  --p-muted: #606439;
+  --p-fg: #303600;
+  --p-inverse: #303600;
+  --p-secondary: #01632c;
+  --p-inverse-raised: #274e19;
+  --p-inverse-muted: #9da083;
+  --shadow-brand: rgb(48 54 0 / 0.28);
+  --shadow-accent: rgb(217 164 65 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #D9A441 0%, #ffaf82 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #23430c 0%, #303600 58%), linear-gradient(160deg, rgb(217 164 65 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(1 99 44 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(255 175 130 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(1 99 44 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(255 175 130 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #d9a441 0%, #ffaf82 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 12.7  accent/primary 5.6  fg/bg 11.7  accentFg/fill 5.65  hover/accentFg 6.82  ink/surface 4.8  muted/surface 5.3 */
+
+/* ---- design-24 — Deep Pine + Mint + Frost */
+[data-palette="design-24"] {
+  --p-navy-50: #e7eeeb;
+  --p-navy-100: #d8e1dd;
+  --p-navy-200: #c3cfcb;
+  --p-navy-300: #acbab7;
+  --p-navy-400: #95a6a2;
+  --p-navy-500: #798e89;
+  --p-navy-600: #5e7671;
+  --p-navy-700: #425d58;
+  --p-navy-800: #2b4944;
+  --p-navy-900: #193933;
+  --p-navy-950: #0B2D27;
+  --p-gold-100: #edfbf7;
+  --p-gold-200: #d6f5ec;
+  --p-gold-300: #b8eedf;
+  --p-gold-400: #9ae7d1;
+  --p-gold-500: #7EE0C4;
+  --p-gold-600: #67b8a1;
+  --p-gold-700: #3f7062;
+  --p-gold-ink: #3f7062;
+  --p-accent-on-dark: #7ee0c4;
+  --p-accent-foreground: #0B2D27;
+  --p-accent-hover: #9ae7d1; /* lighter */
+  --p-accent-2: #9dd59a;
+  --p-accent-2-on-dark: #9dd59a;
+  --p-bg: #F1F7F4;
+  --p-surface: #e7eeeb;
+  --p-raised: #ffffff;
+  --p-border: #d8e1dd;
+  --p-border-strong: #c3cfcb;
+  --p-muted: #4b6660;
+  --p-fg: #0B2D27;
+  --p-inverse: #0B2D27;
+  --p-secondary: #044e5b;
+  --p-inverse-raised: #124041;
+  --p-inverse-muted: #809490;
+  --shadow-brand: rgb(11 45 39 / 0.28);
+  --shadow-accent: rgb(126 224 196 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #7EE0C4 0%, #9dd59a 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #093636 0%, #0B2D27 58%), linear-gradient(160deg, rgb(126 224 196 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(4 78 91 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(157 213 154 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(4 78 91 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(157 213 154 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #7ee0c4 0%, #9dd59a 100%);
+}
+/* contrast  invMuted/primary 4.6  white/primary 14.8  accent/primary 9.4  fg/bg 13.6  accentFg/fill 9.41  hover/accentFg 10.38  ink/surface 4.8  muted/surface 5.3 */
+
+/* ---- design-25 — Mauve + Pale Champagne + Blush */
+[data-palette="design-25"] {
+  --p-navy-50: #f7eef2;
+  --p-navy-100: #f1e3e9;
+  --p-navy-200: #e8d3dd;
+  --p-navy-300: #dfc2cf;
+  --p-navy-400: #d6b0c2;
+  --p-navy-500: #cb9bb1;
+  --p-navy-600: #bf86a1;
+  --p-navy-700: #b47191;
+  --p-navy-800: #ab6083;
+  --p-navy-900: #a45278;
+  --p-navy-950: #9E4770;
+  --p-gold-100: #fefcf7;
+  --p-gold-200: #fcf7ec;
+  --p-gold-300: #fbf2de;
+  --p-gold-400: #f9ecd0;
+  --p-gold-500: #F7E7C3;
+  --p-gold-600: #cbbda0;
+  --p-gold-700: #726a5a;
+  --p-gold-ink: #726a5a;
+  --p-accent-on-dark: #f7e7c3;
+  --p-accent-foreground: #9E4770;
+  --p-accent-hover: #f9ecd0; /* lighter */
+  --p-accent-2: #bfcd81;
+  --p-accent-2-on-dark: #e2e8c5;
+  --p-bg: #FBF6F8;
+  --p-surface: #f7eef2;
+  --p-raised: #ffffff;
+  --p-border: #f1e3e9;
+  --p-border-strong: #e8d3dd;
+  --p-muted: #9e4770;
+  --p-fg: #9E4770;
+  --p-inverse: #9E4770;
+  --p-secondary: #dd5f56;
+  --p-inverse-raised: #b8576c;
+  --p-inverse-muted: #f0e1e8;
+  --shadow-brand: rgb(158 71 112 / 0.28);
+  --shadow-accent: rgb(247 231 195 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #F7E7C3 0%, #bfcd81 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #b04e69 0%, #9E4770 58%), linear-gradient(160deg, rgb(247 231 195 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(221 95 86 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(191 205 129 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(221 95 86 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(191 205 129 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #f7e7c3 0%, #e2e8c5 100%);
+}
+/* contrast  invMuted/primary 4.6  white/primary 5.9  accent/primary 4.8  fg/bg 5.5  accentFg/fill 4.78  hover/accentFg 5.00  ink/surface 4.7  muted/surface 5.1 */
+
+/* ---- design-26 — Charcoal + Sage + Oat */
+[data-palette="design-26"] {
+  --p-navy-50: #ebeae6;
+  --p-navy-100: #dddcd8;
+  --p-navy-200: #c9c8c5;
+  --p-navy-300: #b3b3b0;
+  --p-navy-400: #9d9d9a;
+  --p-navy-500: #838381;
+  --p-navy-600: #696867;
+  --p-navy-700: #4f4e4d;
+  --p-navy-800: #393938;
+  --p-navy-900: #272727;
+  --p-navy-950: #1A1A1A;
+  --p-gold-100: #e7ece9;
+  --p-gold-200: #c9d3ce;
+  --p-gold-300: #a2b4aa;
+  --p-gold-400: #7a9487;
+  --p-gold-500: #557665;
+  --p-gold-600: #466153;
+  --p-gold-700: #506f5f;
+  --p-gold-ink: #506f5f;
+  --p-accent-on-dark: #708c7e;
+  --p-accent-foreground: #ffffff;
+  --p-accent-hover: #466153; /* darker */
+  --p-accent-2: #1c9794;
+  --p-accent-2-on-dark: #1c9794;
+  --p-bg: #F5F4F0;
+  --p-surface: #ebeae6;
+  --p-raised: #ffffff;
+  --p-border: #dddcd8;
+  --p-border-strong: #c9c8c5;
+  --p-muted: #60605e;
+  --p-fg: #1A1A1A;
+  --p-inverse: #1A1A1A;
+  --p-secondary: #00443b;
+  --p-inverse-raised: #19312e;
+  --p-inverse-muted: #888785;
+  --shadow-brand: rgb(26 26 26 / 0.28);
+  --shadow-accent: rgb(85 118 101 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #557665 0%, #1c9794 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #132623 0%, #1A1A1A 58%), linear-gradient(160deg, rgb(85 118 101 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(0 68 59 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(28 151 148 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(0 68 59 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(28 151 148 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #708c7e 0%, #1c9794 100%);
+}
+/* contrast  invMuted/primary 4.8  white/primary 17.4  accent/primary 3.5  fg/bg 15.8  accentFg/fill 5.04  hover/accentFg 6.78  ink/surface 4.6  muted/surface 5.2 */
+
+/* ---- design-27 — Deep Teal + Coral + Frost */
+[data-palette="design-27"] {
+  --p-navy-50: #e7eff0;
+  --p-navy-100: #d7e4e6;
+  --p-navy-200: #c2d4d7;
+  --p-navy-300: #a9c3c6;
+  --p-navy-400: #91b1b5;
+  --p-navy-500: #749ca1;
+  --p-navy-600: #57878d;
+  --p-navy-700: #3a7279;
+  --p-navy-800: #226168;
+  --p-navy-900: #0f535b;
+  --p-navy-950: #004851;
+  --p-gold-100: #fff1ec;
+  --p-gold-200: #ffdfd4;
+  --p-gold-300: #ffc8b6;
+  --p-gold-400: #ffb197;
+  --p-gold-500: #FF9B7A;
+  --p-gold-600: #d17f64;
+  --p-gold-700: #945a47;
+  --p-gold-ink: #945a47;
+  --p-accent-on-dark: #ff9b7a;
+  --p-accent-foreground: #004851;
+  --p-accent-hover: #ffb197; /* lighter */
+  --p-accent-2: #ffa8b6;
+  --p-accent-2-on-dark: #ffa8b6;
+  --p-bg: #F2F7F8;
+  --p-surface: #e7eff0;
+  --p-raised: #ffffff;
+  --p-border: #d7e4e6;
+  --p-border-strong: #c2d4d7;
+  --p-muted: #306b72;
+  --p-fg: #004851;
+  --p-inverse: #004851;
+  --p-secondary: #0a659b;
+  --p-inverse-raised: #0d5971;
+  --p-inverse-muted: #96b5b9;
+  --shadow-brand: rgb(0 72 81 / 0.28);
+  --shadow-accent: rgb(255 155 122 / 0.5);
+  /* Gradients. Every palette defines the same four so sections
+     can lean on them without knowing which palette is live. */
+  --p-grad-accent: linear-gradient(135deg, #FF9B7A 0%, #ffa8b6 100%);
+  --p-grad-hero: radial-gradient(120% 90% at 12% 8%, #035066 0%, #004851 58%), linear-gradient(160deg, rgb(255 155 122 / 0.20) 0%, transparent 45%), linear-gradient(20deg, rgb(10 101 155 / 0.26) 0%, transparent 42%);
+  --p-grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(255 168 182 / 0.16) 0%, transparent 60%), radial-gradient(70% 60% at 0% 100%, rgb(10 101 155 / 0.13) 0%, transparent 55%);
+  --p-grad-sheen: linear-gradient(115deg, transparent 30%, rgb(255 168 182 / 0.35) 50%, transparent 70%);
+  --p-grad-accent-on-dark: linear-gradient(135deg, #ff9b7a 0%, #ffa8b6 100%);
+}
+/* contrast  invMuted/primary 4.7  white/primary 10.3  accent/primary 5.0  fg/bg 9.5  accentFg/fill 5.00  hover/accentFg 5.86  ink/surface 4.7  muted/surface 5.2 */
+
+
+/* ==========================================================================
+   1. PRIMITIVE TOKENS — named scales, values supplied by the active palette.
+   ========================================================================== */
+@theme inline {
+  --color-navy-50: var(--p-navy-50);
+  --color-navy-100: var(--p-navy-100);
+  --color-navy-200: var(--p-navy-200);
+  --color-navy-300: var(--p-navy-300);
+  --color-navy-400: var(--p-navy-400);
+  --color-navy-500: var(--p-navy-500);
+  --color-navy-600: var(--p-navy-600);
+  --color-navy-700: var(--p-navy-700);
+  --color-navy-800: var(--p-navy-800);
+  --color-navy-900: var(--p-navy-900);
+  --color-navy-950: var(--p-navy-950);
+
+  --color-gold-100: var(--p-gold-100);
+  --color-gold-200: var(--p-gold-200);
+  --color-gold-300: var(--p-gold-300);
+  --color-gold-400: var(--p-gold-400);
+  --color-gold-500: var(--p-gold-500);
+  --color-gold-600: var(--p-gold-600);
+  --color-gold-700: var(--p-gold-700);
+  --color-gold-ink: var(--p-gold-ink);
+}
+
+@theme {
+
+  /* Signal — in-stock / positive states. Reserved for data, never decoration. */
+  --color-signal-400: #34d8ab;
+  --color-signal-500: #0f9d6e;
+  --color-signal-600: #0a7a55;
+
+  /* Typography (spec §6): Plus Jakarta Sans headings, Inter body.
+     Mono is kept for specification data only (GSM, design numbers, SKUs) —
+     tabular data, not decoration. */
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Fluid display scale. Minimums are set for a 320px viewport — the floor
+     matters more than the ceiling, since that's where headlines overflow. */
+  --text-display-sm: clamp(1.5rem, 1.05rem + 2.3vw, 2.75rem);
+  --text-display-md: clamp(1.75rem, 1.05rem + 3.5vw, 4rem);
+  --text-display-lg: clamp(2rem, 1.1rem + 4.6vw, 5.25rem);
+  --text-display-xl: clamp(2.25rem, 1.15rem + 6.4vw, 7rem);
+
+  /* Motion — one easing vocabulary, used everywhere */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  /* Radii (spec §8). Pill/fully-rounded UI is deliberately absent. */
+  --radius-sm: 0.5rem; /* 8px  — chips, small controls */
+  --radius-md: 0.75rem; /* 12px — buttons, inputs */
+  --radius-lg: 1rem; /* 16px — cards */
+  --radius-xl: 1.25rem; /* 20px — premium feature cards */
+  --radius-2xl: 1.5rem; /* 24px — hero visual */
+}
+
+/* ==========================================================================
+   2. SEMANTIC TOKENS — what components consume.
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+  --background: var(--p-bg);
+  --foreground: var(--p-fg);
+  --surface: var(--p-surface);
+  --surface-raised: var(--p-raised);
+  --border: var(--p-border);
+  --border-strong: var(--p-border-strong);
+  --muted: var(--p-muted);
+
+  /* Three accent roles: `accent` fills, `accent-text` is the darker
+     text-safe variant for accent-coloured type on light, and
+     `accent-foreground` is what sits ON an accent fill. That last one is
+     per-palette: dark text clears AA on the golds (7.3:1) but not on
+     blue/emerald/copper (3.2-3.6:1), which need white. */
+  --accent: var(--p-gold-500);
+  --accent-text: var(--p-gold-ink);
+  --accent-foreground: var(--p-accent-foreground);
+  --accent-hover: var(--p-accent-hover);
+  --accent-2: var(--p-accent-2);
+  --secondary: var(--p-secondary);
+
+  /* Gradients, aliased so sections don't care which palette is live. */
+  --grad-accent: var(--p-grad-accent);
+  --grad-hero: var(--p-grad-hero);
+  --grad-wash: var(--p-grad-wash);
+  --grad-sheen: var(--p-grad-sheen);
+
+  --inverse: var(--p-inverse);
+  --inverse-raised: var(--p-inverse-raised);
+  --inverse-foreground: #ffffff;
+  --inverse-muted: var(--p-inverse-muted);
+  --inverse-border: rgb(255 255 255 / 0.12);
+
+  --grid-line: rgb(7 26 47 / 0.05);
+}
+
+[data-theme="dark"] {
+  --background: var(--p-inverse);
+  --foreground: #ffffff;
+  --surface: var(--p-inverse-raised);
+  --surface-raised: var(--p-navy-800);
+  --border: rgb(255 255 255 / 0.11);
+  --border-strong: rgb(255 255 255 / 0.2);
+  --muted: var(--p-inverse-muted);
+
+  /* Contrast-safe accent for text on the dark primary — a raw accent is
+     only 3.1:1 in some palettes (Electric Blue on Royal Navy). */
+  --accent: var(--p-gold-500);
+  --accent-text: var(--p-accent-on-dark);
+  --accent-foreground: var(--p-accent-foreground);
+  --accent-hover: var(--p-accent-hover);
+  --accent-2: var(--p-accent-2-on-dark);
+
+  --grad-accent: var(--p-grad-accent-on-dark);
+  --grad-hero: var(--p-grad-hero);
+  /* On dark the light-surface wash would be invisible; lift the stops. */
+  --grad-wash: radial-gradient(90% 70% at 85% 0%, rgb(255 255 255 / 0.05) 0%, transparent 60%);
+  --grad-sheen: var(--p-grad-sheen);
+
+  --inverse: var(--p-navy-950);
+  --inverse-raised: var(--p-navy-900);
+  --inverse-foreground: #ffffff;
+  --inverse-muted: var(--p-inverse-muted);
+  --inverse-border: rgb(255 255 255 / 0.12);
+
+  --grid-line: rgb(255 255 255 / 0.05);
+}
+
+/* `inline` so these resolve against the live CSS vars, not their init values */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-2: var(--accent-2);
+  --color-secondary: var(--secondary);
+  --color-inverse: var(--inverse);
+  --color-inverse-raised: var(--inverse-raised);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-inverse-border: var(--inverse-border);
+}
+
+/* ==========================================================================
+   3. BASE
+   ========================================================================== */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* See the note in `body` — both elements need this or the root grows. */
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+
+    /* Sideways bleed is clipped once, here, instead of being chased per
+       component. Must be on BOTH html and body (see the rule above): with it
+       on body alone the root still grows to fit and the scrollbar simply
+       moves to <html>. The scroll-linked entrances translate elements horizontally
+       while they animate, so an element near the right edge sits outside the
+       viewport MID-FLIGHT and gives the page a horizontal scrollbar that
+       appears and disappears as you scroll — the worst kind to reproduce.
+
+       `clip`, not `hidden`: clip does NOT create a scroll container, so
+       `position: sticky` (the collection filter bar) and
+       `animation-timeline: view()` both keep working. `hidden` would silently
+       break every scroll-driven animation on the site. */
+    overflow-x: clip;
+  }
+
+  /* Headings: bold, short, editorial (spec §6). */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ==========================================================================
+   4. UTILITIES
+   ========================================================================== */
+@utility text-display-* {
+  font-size: --value(--text-display- *);
+}
+
+/*
+ * Section surfaces. Flat fills, not gradients — spec §1 lists "excessive
+ * gradients" as something to avoid, so the previous four-layer gradient bands
+ * are gone. `surface-inverse` sets colour as well as background so nested
+ * content inherits sensible defaults on dark navy.
+ */
+/*
+ * Inverted surfaces re-point the semantic tokens rather than requiring every
+ * nested component to know it is on navy. `text-muted`, `border-line`,
+ * `bg-surface-raised` and friends therefore resolve to light-on-dark values
+ * automatically inside a dark band — one block instead of per-component
+ * overrides in the hero, CTA and footer.
+ */
+@utility surface-inverse {
+  background-color: var(--inverse);
+  color: var(--inverse-foreground);
+
+  --background: var(--inverse);
+  --foreground: var(--inverse-foreground);
+  --surface: var(--inverse-raised);
+  --surface-raised: rgb(255 255 255 / 0.045);
+  --border: var(--inverse-border);
+  --border-strong: rgb(255 255 255 / 0.22);
+  --muted: var(--inverse-muted);
+  /* Brand gold is legible on navy, so gold text can use it directly here. */
+  /* Gradient TEXT on a dark band uses the lifted stops — the raw accent is
+     only 3.1-3.4:1 on the primary in several palettes. */
+  --grad-accent: var(--p-grad-accent-on-dark);
+  --accent-2: var(--p-accent-2-on-dark);
+  --accent-text: var(--p-accent-on-dark);
+  --grid-line: rgb(255 255 255 / 0.05);
+}
+
+@utility surface-inverse-raised {
+  background-color: var(--inverse-raised);
+  color: var(--inverse-foreground);
+
+  --background: var(--inverse-raised);
+  --foreground: var(--inverse-foreground);
+  --surface: rgb(255 255 255 / 0.04);
+  --surface-raised: rgb(255 255 255 / 0.06);
+  --border: var(--inverse-border);
+  --border-strong: rgb(255 255 255 / 0.22);
+  --muted: var(--inverse-muted);
+  /* Gradient TEXT on a dark band uses the lifted stops — the raw accent is
+     only 3.1-3.4:1 on the primary in several palettes. */
+  --grad-accent: var(--p-grad-accent-on-dark);
+  --accent-2: var(--p-accent-2-on-dark);
+  --accent-text: var(--p-accent-on-dark);
+  --grid-line: rgb(255 255 255 / 0.05);
+}
+
+/*
+ * Token flip with no background of its own. Used by the header while it sits
+ * transparent over the navy hero: every nested `text-foreground`,
+ * `text-muted`, `border-line` resolves to a light-on-dark value without each
+ * control needing an overlay variant.
+ */
+@utility tokens-inverse {
+  --foreground: var(--inverse-foreground);
+  --muted: var(--inverse-muted);
+  --border: var(--inverse-border);
+  --border-strong: rgb(255 255 255 / 0.22);
+  --surface: rgb(255 255 255 / 0.06);
+  --surface-raised: rgb(255 255 255 / 0.06);
+  /* Gradient TEXT on a dark band uses the lifted stops — the raw accent is
+     only 3.1-3.4:1 on the primary in several palettes. */
+  --grad-accent: var(--p-grad-accent-on-dark);
+  --accent-2: var(--p-accent-2-on-dark);
+  --accent-text: var(--color-gold-400);
+}
+
+/*
+ * Section rhythm, spec §7.
+ *
+ * The spec's figures (desktop 96–128px, tablet 72–96, mobile 56–72) describe
+ * the space BETWEEN sections, not the padding on each side. Applying 128px per
+ * side produced 256px of combined gap on desktop and 192px on mobile — the
+ * latter nearly 3x the spec's mobile band.
+ *
+ * These values are half the target, so two adjacent sections add up to
+ * 64 / 80 / 112px — inside the spec band at every breakpoint. Change the gap
+ * site-wide here rather than per section.
+ */
+@utility section-y {
+  padding-block: 2rem; /* 32 -> 64px combined  (mobile: 56–72) */
+
+  @media (width >= 40rem) {
+    padding-block: 2.5rem; /* 40 -> 80px combined  (tablet: 72–96) */
+  }
+
+  @media (width >= 64rem) {
+    padding-block: 3.5rem; /* 56 -> 112px combined (desktop: 96–128) */
+  }
+}
+
+/* Fine structural grid — spec §49 "fine borders for structure". */
+@utility bg-grid {
+  background-image: linear-gradient(
+      to right,
+      var(--grid-line) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+@utility bg-grid-on-inverse {
+  background-image: linear-gradient(
+      to right,
+      rgb(255 255 255 / 0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+@utility mask-radial-fade {
+  mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 38%,
+    #000 38%,
+    transparent 100%
+  );
+}
+
+@utility mask-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+
+@utility mask-fade-b {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small uppercase label above section headings. Gold, but via the text-safe
+   gold token so it passes contrast on light surfaces. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+
+@utility animate-marquee {
+  animation: marquee var(--marquee-duration, 42s) linear infinite;
+}
+
+@utility animate-pulse-dot {
+  animation: pulse-dot 2s var(--ease-in-out-quint) infinite;
+}
+
+
+/* ==========================================================================
+   5. GRADIENT SURFACES + MOTION
+   Every palette supplies the same four gradients, so these utilities work
+   unchanged whichever design is selected. Each one is a *surface* treatment;
+   none of them carry text contrast on their own — text sits on the solid
+   token underneath.
+   ========================================================================== */
+
+/* Dark hero band: primary radial + two accent-tinted sweeps. */
+@utility bg-hero-grad {
+  background-image: var(--grad-hero);
+  background-color: var(--p-navy-950);
+}
+
+/* Light section wash — barely-there accent bloom in two corners. Sits under
+   content on `bg-background`, so it never affects legibility. */
+@utility bg-wash {
+  background-image: var(--grad-wash);
+}
+
+/* Accent gradient fill: the two accent stops. Pair with text-accent-foreground,
+   which is contrast-checked against the first stop (the darker one). */
+@utility bg-grad-accent {
+  background-image: var(--grad-accent);
+}
+
+/* Gradient text. Falls back to the solid accent-safe ink where
+   background-clip:text is unsupported. */
+@utility text-grad-accent {
+  color: var(--accent-text);
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    background-image: var(--grad-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* 1px gradient hairline border via two backgrounds and a mask-free composite. */
+@utility border-grad {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface-raised), var(--surface-raised)) padding-box,
+    var(--grad-accent) border-box;
+}
+
+/* ---- motion --------------------------------------------------------- */
+
+/* Slow drift of the gradient's own position. Used on large hero/section
+   washes so the colour is alive without anything visibly moving. */
+@keyframes grad-drift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@utility animate-grad-drift {
+  background-size: 200% 200%;
+  animation: grad-drift var(--drift-duration, 18s) ease-in-out infinite;
+}
+
+/* One-shot sheen sweep, triggered on hover via the group. */
+@keyframes sheen {
+  from {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-12deg);
+  }
+}
+@utility animate-sheen {
+  animation: sheen 1.1s var(--ease-out-expo);
+}
+
+/* Soft floating blob — the parallax-ish depth layer behind hero art. */
+@keyframes float-blob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(2%, -3%, 0) scale(1.05);
+  }
+  66% {
+    transform: translate3d(-2%, 2%, 0) scale(0.97);
+  }
+}
+@utility animate-float-blob {
+  animation: float-blob var(--blob-duration, 22s) ease-in-out infinite;
+}
+
+/* Conic ring that rotates behind a card on hover — the "wow" accent, kept to
+   one or two places per page so it stays a highlight. */
+@keyframes spin-slow {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@utility animate-spin-slow {
+  animation: spin-slow var(--spin-duration, 6s) linear infinite;
+}
+
+/* Counts a number up by animating a CSS property. Progressive enhancement:
+   without @property support the value simply renders at its final state. */
+@property --tally {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+
+/* Respect the OS setting. Everything above is decorative; none of it carries
+   meaning, so switching it off costs nothing. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Caption swap in the hero category showcase — the text changes every 2s, so
+   it needs to arrive rather than pop. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Hero category showcase ------------------------------------------
+   The incoming product rises and sharpens; the outgoing one sinks, blurs and
+   scales down. They overlap deliberately — for a beat both are on screen, so
+   the change reads as a morph rather than a swap. */
+@keyframes product-in {
+  from {
+    opacity: 0;
+    transform: translateY(7%) scale(0.94);
+    filter: blur(9px);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes product-out {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-5%) scale(1.06);
+    filter: blur(11px);
+  }
+}
+
+/* Slow breathing while a slide holds, so the frame is never fully static. */
+@keyframes hold-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -1.6%, 0) scale(1.022);
+  }
+}
+
+/* The accent glow swells as a slide arrives. */
+@keyframes glow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Staggered scroll reveal (StaggerIn) -----------------------------
+   Children start hidden and are released in order once the group's
+   IntersectionObserver sets data-shown. The delay is computed per child with
+   nth-child, so one CSS rule drives any number of items and they all share a
+   single animation clock.
+
+   Capped at 12: beyond that the last item waits over a second, which reads as
+   the page being slow rather than as choreography. */
+/* Hidden ONLY once JS has armed the group. Without JS `data-armed` is never
+   set, so the children render normally instead of staying invisible forever
+   waiting on an observer that will not fire. */
+.stagger-group[data-armed]:not([data-shown]) > * {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.stagger-group[data-shown] > * {
+  animation: stagger-rise 0.7s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger, 90ms));
+}
+
+.stagger-group[data-shown] > *:nth-child(1)  { --i: 0; }
+.stagger-group[data-shown] > *:nth-child(2)  { --i: 1; }
+.stagger-group[data-shown] > *:nth-child(3)  { --i: 2; }
+.stagger-group[data-shown] > *:nth-child(4)  { --i: 3; }
+.stagger-group[data-shown] > *:nth-child(5)  { --i: 4; }
+.stagger-group[data-shown] > *:nth-child(6)  { --i: 5; }
+.stagger-group[data-shown] > *:nth-child(7)  { --i: 6; }
+.stagger-group[data-shown] > *:nth-child(8)  { --i: 7; }
+.stagger-group[data-shown] > *:nth-child(9)  { --i: 8; }
+.stagger-group[data-shown] > *:nth-child(10) { --i: 9; }
+.stagger-group[data-shown] > *:nth-child(11) { --i: 10; }
+.stagger-group[data-shown] > *:nth-child(n + 12) { --i: 11; }
+
+@keyframes stagger-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Without JS the observer never fires, so nothing would ever be released.
+   Show everything instead — the content is in the DOM either way. */
+@media (prefers-reduced-motion: reduce) {
+  .stagger-group[data-armed]:not([data-shown]) > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Gantt bars drawing in (Process) ---------------------------------
+   Scales from the left edge rather than fading, which reads as duration
+   being laid down along the axis. Uses the same `data-shown` latch as
+   .stagger-group, set by the section's own observer.
+
+   scaleX only — animating width would reflow the flex row on every frame. */
+.stagger-group-bars > button {
+  transform-origin: left center;
+}
+
+.stagger-group-bars[data-armed]:not([data-shown]) > button {
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.stagger-group-bars[data-shown] > button {
+  animation: bar-draw 0.75s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+.stagger-group-bars[data-shown] > button:nth-of-type(1) { --i: 0; }
+.stagger-group-bars[data-shown] > button:nth-of-type(2) { --i: 1; }
+.stagger-group-bars[data-shown] > button:nth-of-type(3) { --i: 2; }
+.stagger-group-bars[data-shown] > button:nth-of-type(4) { --i: 3; }
+.stagger-group-bars[data-shown] > button:nth-of-type(n + 5) { --i: 4; }
+
+@keyframes bar-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-group-bars[data-armed]:not([data-shown]) > button {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+
+/* ==========================================================================
+   6. SCROLL-DRIVEN ANIMATION
+   Elements that move into position as they enter the viewport, and keep
+   tracking the scroll position rather than firing once.
+
+   Built on the native `animation-timeline: view()` — the browser drives these
+   off the scroll position on the compositor, so there is no scroll listener,
+   no IntersectionObserver and no work on the main thread. That is the whole
+   reason to use it over the JS reveal in stagger-in.tsx.
+
+   Everything sits behind @supports. Where scroll timelines are unavailable
+   (Safari and Firefox at time of writing) the rules never apply and the
+   element renders in its final state — the animation is enhancement, never a
+   precondition for seeing the content.
+
+   `animation-range` uses `entry`/`exit`, i.e. the portion of scroll where the
+   element is crossing the viewport edge.
+   ========================================================================== */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Rises into place as it enters, and settles by the time it is a third
+       up the viewport. Reverses on the way back — the element re-animates
+       scrolling up as well as down, which a one-shot observer cannot do. */
+    @keyframes scroll-rise {
+      from {
+        opacity: 0;
+        transform: translateY(3.5rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .scroll-rise {
+      animation: scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+
+    /* Same idea, scaled instead of translated — for imagery, where a slide
+       would fight the frame it sits in. */
+    @keyframes scroll-zoom {
+      from {
+        opacity: 0;
+        transform: scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .scroll-zoom {
+      animation: scroll-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    /* Parallax: drifts against the scroll for the whole time it is on screen,
+       so a backdrop sits at a different depth from the copy over it. Small
+       amplitude on purpose — anything larger reads as a bug on a long page. */
+    @keyframes scroll-drift {
+      from {
+        transform: translateY(6%);
+      }
+      to {
+        transform: translateY(-6%);
+      }
+    }
+
+    .scroll-drift {
+      animation: scroll-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    /* Horizontal counterpart, for elements that should slide in from the
+       side rather than from below. */
+    @keyframes scroll-in-left {
+      from {
+        opacity: 0;
+        transform: translateX(-2.5rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @keyframes scroll-in-right {
+      from {
+        opacity: 0;
+        transform: translateX(2.5rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* These translate horizontally mid-flight, which can put an element
+       near the right edge outside the viewport. `overflow-x: clip` on body
+       absorbs that — see the note there. */
+    .scroll-in-left,
+    .scroll-in-right {
+      animation: linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+    .scroll-in-left {
+      animation-name: scroll-in-left;
+    }
+    .scroll-in-right {
+      animation-name: scroll-in-right;
+    }
+
+    /* Stagger WITHIN a section by shifting where each element's range starts.
+       A scroll-linked animation has no `animation-delay` in any useful sense —
+       the timeline is scroll position, not time — so the equivalent is to push
+       the range later. Applied after a base class:
+         <p className="scroll-rise scroll-step-2">                          */
+    .scroll-step-1 {
+      animation-range: entry 6% cover 38%;
+    }
+    .scroll-step-2 {
+      animation-range: entry 12% cover 44%;
+    }
+    .scroll-step-3 {
+      animation-range: entry 18% cover 50%;
+    }
+
+    /* Whole-block arrival: scales up and fades as it crosses in. For a large
+       banded element where a slide would drag the whole page rhythm. */
+    @keyframes scroll-band-in {
+      from {
+        opacity: 0;
+        transform: scale(0.965) translateY(2rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .scroll-band-in {
+      animation: scroll-band-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
+/* Reading-progress bar in the header, also scroll-driven. Tracks the document
+   rather than an element, so it uses scroll() not view(). */
+@supports (animation-timeline: scroll()) {
+  @keyframes progress-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .scroll-progress {
+    transform-origin: left center;
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+
+/* ==========================================================================
+   7. CARD SURFACE
+   One treatment for every card across the inner pages, so a collection tile,
+   an industry card and a project case all behave identically instead of each
+   growing its own hover.
+
+   Composes to: lifts on hover, accent border, soft shadow, a gradient hairline
+   that wipes across the top edge, and a single diagonal sheen pass.
+
+   The rule and sheen are drawn with pseudo-elements so a card needs no extra
+   markup — `card-surface` on the wrapper is the whole API.
+   ========================================================================== */
+
+@utility card-surface {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg, 1rem);
+  border: 1px solid var(--border);
+  background-color: var(--surface-raised);
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    border-color 0.5s var(--ease-out-expo),
+    box-shadow 0.5s var(--ease-out-expo);
+
+  /* Gradient hairline along the top, wiping out from the left. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    width: 0;
+    background-image: var(--grad-accent);
+    transition: width 0.7s var(--ease-out-expo);
+    z-index: 2;
+  }
+
+  /* Diagonal sheen. Parked off the left edge; slides across on hover. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: -100%;
+    width: 66%;
+    background-image: var(--grad-sheen);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-0.375rem);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      box-shadow: 0 28px 60px -28px var(--shadow-brand);
+    }
+
+    &:hover::before {
+      width: 100%;
+    }
+
+    &:hover::after {
+      animation: sheen 1.1s var(--ease-out-expo);
+    }
+  }
+
+  /* Keyboard users get the same affordance as the pointer. */
+  &:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  &:focus-within::before {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-surface,
+  .card-surface::before,
+  .card-surface::after {
+    transition: none;
+    animation: none;
+  }
+}
+
+
+/* ==========================================================================
+   8. BRAND HUB  (components/home/brand-hub.tsx)
+   The radial diagram in the closing band: shield at the centre, a branch
+   drawn out to each collection.
+
+   Branches DRAW themselves rather than fading in — `stroke-dashoffset` from
+   the full path length down to zero, keyed to the scroll position. Because it
+   is scroll-linked it also un-draws on the way back up, which a one-shot
+   reveal cannot do.
+
+   Node and label ranges start later than the line's, so a node can never
+   appear before the branch that reaches it.
+   ========================================================================== */
+
+.hub-label {
+  color: color-mix(in srgb, currentColor 78%, transparent);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Long enough for the longest branch; the exact value only has to exceed
+       the real path length for the dash to start fully hidden. */
+    @keyframes hub-draw {
+      from {
+        stroke-dashoffset: 1000;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes hub-pop {
+      from {
+        opacity: 0;
+        transform: scale(0.2);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes hub-fade {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .hub-line {
+      /* In SCREEN pixels, not viewBox units — `vector-effect:
+         non-scaling-stroke` on the path moves dash maths into screen space.
+         1000 comfortably exceeds the longest rendered branch, so a settled
+         line is solid rather than segmented. */
+      stroke-dasharray: 1000;
+      animation: hub-draw linear both;
+      animation-timeline: view();
+      /* Staggered per branch so the wheel builds round rather than all at
+         once. `--i` is set inline on each group. */
+      animation-range: entry calc(4% + var(--i, 0) * 3%) cover
+        calc(34% + var(--i, 0) * 3%);
+    }
+
+    .hub-node {
+      /* Scales about its own centre, not the SVG origin. */
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: hub-pop linear both;
+      animation-timeline: view();
+      animation-range: entry calc(12% + var(--i, 0) * 3%) cover
+        calc(40% + var(--i, 0) * 3%);
+    }
+
+    .hub-label {
+      animation: hub-fade linear both;
+      animation-timeline: view();
+      animation-range: entry calc(16% + var(--i, 0) * 3%) cover
+        calc(44% + var(--i, 0) * 3%);
+    }
+
+    @keyframes hub-chip-in {
+      from {
+        opacity: 0;
+        transform: translateX(-0.75rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* Each chip lands just after the branch that reaches it. */
+    .hub-chip {
+      animation: hub-chip-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(14% + var(--i, 0) * 3%) cover
+        calc(42% + var(--i, 0) * 3%);
+    }
+  }
+}
+
+/* Slow breathing ring behind the shield, so the centre reads as the source. */
+@keyframes hub-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.hub-pulse {
+  animation: hub-pulse 3.4s var(--ease-out-expo) infinite;
+}
