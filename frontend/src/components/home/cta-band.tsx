@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react"; 
 import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import type { PageSection } from "@/data/site";
