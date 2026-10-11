@@ -26,10 +26,7 @@ export async function generateMetadata(
   props: PageProps<"/policies/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const [policy, settings] = await Promise.all([
-    policyBySlug(slug),
-    getSiteSettings(),
-  ]);
+  const policy = await policyBySlug(slug);
   if (!policy) return { title: "Policy not found" };
 
   return {
@@ -37,9 +34,9 @@ export async function generateMetadata(
     description: policy.summary,
     alternates: { canonical: `/policies/${slug}` },
     /* Spec §35: draft legal text shouldn't be indexed as though it were
-       binding. Set site_settings.policies_are_draft to 'false' once
-       reviewed. */
-    robots: settings.policiesAreDraft
+       binding. Per policy — a finished one is indexed while the drafts
+       around it are not. Clear `policies.is_draft` once reviewed. */
+    robots: policy.isDraft
       ? { index: false, follow: true }
       : { index: true, follow: true },
   };
@@ -58,7 +55,6 @@ export default async function PolicyPage(
   if (!policy) notFound();
 
   const others = policies.filter((p) => p.slug !== slug);
-  const policiesAreDraft = settings.policiesAreDraft;
 
   return (
     <>
@@ -74,7 +70,7 @@ export default async function PolicyPage(
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.8125rem] text-muted">
           <span className="flex items-center gap-2">
             <CalendarClock className="size-4" strokeWidth={1.9} />
-            Last updated {settings.policyUpdated}
+            Last updated {policy.updatedLabel ?? settings.policyUpdated}
           </span>
           <span className="flex items-center gap-2">
             <ScrollText className="size-4" strokeWidth={1.9} />
@@ -83,8 +79,8 @@ export default async function PolicyPage(
         </div>
       </PageHero>
 
-      {/* Draft notice — clears when policiesAreDraft is false */}
-      {policiesAreDraft && (
+      {/* Draft notice — shown only while THIS policy is a draft. */}
+      {policy.isDraft && (
         <section className="border-b border-line bg-amber-500/[0.07] py-5">
           <Container>
             <div className="flex items-start gap-3">
@@ -103,15 +99,16 @@ export default async function PolicyPage(
                 </code>{" "}
                 are business decisions only BossBrand can set. Complete them,
                 have the result reviewed against Indian consumer and
-                data-protection law, then set{" "}
+                data-protection law, then clear{" "}
                 <code className="rounded-sm bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[0.8125rem]">
-                  policiesAreDraft
+                  is_draft
                 </code>{" "}
-                to false in{" "}
+                on this policy&rsquo;s row in the{" "}
                 <code className="rounded-sm bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[0.8125rem]">
-                  src/data/policies.ts
-                </code>
-                . All four policy pages are noindex until then.
+                  policies
+                </code>{" "}
+                table. This page is noindex until then; policies that are
+                already final are unaffected.
               </p>
             </div>
           </Container>
@@ -170,9 +167,37 @@ export default async function PolicyPage(
                         ))}
                       </ul>
                     )}
+
+                    {/* Caveats that qualify the list above them. */}
+                    {section.note?.map((para) => (
+                      <p
+                        key={para.slice(0, 40)}
+                        className="mt-4 text-[0.9375rem] leading-[1.75] text-foreground/80"
+                      >
+                        {para}
+                      </p>
+                    ))}
                   </div>
                 </Reveal>
               ))}
+
+              {/* Closing note for the whole document: a rule, then the text
+                  in italics, so it reads as a qualifier on everything above
+                  rather than as another section. */}
+              {policy.disclaimer && policy.disclaimer.length > 0 && (
+                <Reveal delay={0.08} className="mt-12 border-t border-line pt-6">
+                  <div>
+                    {policy.disclaimer.map((para) => (
+                      <p
+                        key={para.slice(0, 40)}
+                        className="mt-3 text-[0.875rem] leading-[1.7] text-muted italic first:mt-0"
+                      >
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                </Reveal>
+              )}
 
               {/* Contact block — every policy should say who to ask */}
               <Reveal delay={0.1} className="mt-14">

@@ -26,6 +26,12 @@ export interface PolicySection {
   body?: string[];
   /** Optional bulleted points rendered after the paragraphs. */
   list?: string[];
+  /**
+   * Paragraphs rendered AFTER the list. Legal copy often qualifies the points
+   * above it; keeping these out of `body` stops them being read as an
+   * introduction to the list instead of a caveat on it.
+   */
+  note?: string[];
 }
 
 export interface Policy {
@@ -34,6 +40,21 @@ export interface Policy {
   /** One-line description used in metadata and the page standfirst. */
   summary: string;
   sections: PolicySection[];
+  /**
+   * True while this policy is still a drafting scaffold: the page shows the
+   * review banner and stays out of the search index. Per policy, so a
+   * finished one can go live while its siblings are still being written.
+   */
+  isDraft: boolean;
+  /** "Last updated" text; null falls back to the site-wide setting. */
+  updatedLabel?: string | null;
+  /**
+   * Closing note for the document as a whole — rendered after the last
+   * section, above a rule and in italics. This is where a "not legal advice,
+   * have this reviewed" paragraph belongs; it qualifies the whole policy
+   * rather than any single section.
+   */
+  disclaimer?: string[] | null;
 }
 
 export async function getPolicies(): Promise<Policy[]> {

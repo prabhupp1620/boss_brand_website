@@ -18,6 +18,11 @@ const imageHosts: NonNullable<NextConfig["images"]>["remotePatterns"] = [
 ];
 
 const nextConfig: NextConfig = {
+  /* Emit a self-contained server bundle (.next/standalone) that carries only
+     the node_modules actually imported. The container copies that instead of
+     the full dependency tree, which takes the image from ~1GB to ~200MB. */
+  output: "standalone",
+
   /* A stray lockfile in the home directory makes Next infer the wrong
      workspace root. Pin it to this app. */
   turbopack: {
