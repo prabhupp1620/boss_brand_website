@@ -1661,6 +1661,48 @@
 }
 
 /*
+ * The opposite of `tokens-inverse`: restore the page's own tokens inside a
+ * dark band.
+ *
+ * `surface-inverse` re-points --background/--foreground/--surface for
+ * everything nested in it, which is what makes a navy section work without
+ * per-component overrides. A popover anchored to a control in that band is
+ * the exception — it floats above the page, not inside the band, so it has
+ * to read as a normal light card (and as a normal dark card when the visitor
+ * has chosen the dark theme).
+ *
+ * The values mirror the `:root` and `[data-theme="dark"]` blocks above; keep
+ * the three in step.
+ */
+@utility tokens-default {
+  --background: var(--p-bg);
+  --foreground: var(--p-fg);
+  --surface: var(--p-surface);
+  --surface-raised: var(--p-raised);
+  --border: var(--p-border);
+  --border-strong: var(--p-border-strong);
+  --muted: var(--p-muted);
+  --grad-accent: var(--p-grad-accent);
+  --accent-2: var(--p-accent-2);
+  --accent-text: var(--p-gold-ink);
+  --grid-line: rgb(7 26 47 / 0.05);
+
+  [data-theme="dark"] & {
+    --background: var(--p-inverse);
+    --foreground: #ffffff;
+    --surface: var(--p-inverse-raised);
+    --surface-raised: var(--p-navy-800);
+    --border: rgb(255 255 255 / 0.11);
+    --border-strong: rgb(255 255 255 / 0.2);
+    --muted: var(--p-inverse-muted);
+    --grad-accent: var(--p-grad-accent-on-dark);
+    --accent-2: var(--p-accent-2-on-dark);
+    --accent-text: var(--p-accent-on-dark);
+    --grid-line: rgb(255 255 255 / 0.05);
+  }
+}
+
+/*
  * Section rhythm, spec §7.
  *
  * The spec's figures (desktop 96–128px, tablet 72–96, mobile 56–72) describe
@@ -1951,6 +1993,78 @@
   }
   50% {
     transform: translate3d(0, -1.6%, 0) scale(1.022);
+  }
+}
+
+/* ---- Video slide: the lit rim -------------------------------------------
+   A conic gradient the width of the frame, rotated behind a slightly
+   inset child. The child covers the middle, so only the few pixels of
+   gradient that escape around it are visible — which is what reads as a
+   glowing edge rather than a glowing box.
+
+   `--rim` is the opacity, set inline by the component: it rises while the
+   film plays and again while the carousel is being dragged, so the frame
+   lights up in response to what the visitor is doing rather than pulsing
+   on its own.
+
+   The rotation is what makes the light travel around the border. It runs
+   on a pseudo-element so the <video> itself is never transformed; putting
+   a rotation on a playing video forces it onto its own composited layer
+   in Safari and the playback stutters. */
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@utility rim-glow {
+  position: relative;
+  isolation: isolate;
+
+  /* Two layers, because one cannot do both jobs.
+     ::after is the hairline — a couple of pixels of hard light right on the
+     edge, which is what the eye reads as "lit".
+     ::before is the halo — the same gradient, much larger and heavily
+     blurred, which is what makes it glow rather than just outline.
+     The first attempt had only a 2px ring with a 5px blur: the blur spread
+     the ring to nothing and the effect was invisible at full strength. */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    z-index: -1;
+    background: conic-gradient(
+      from var(--rim-angle),
+      transparent 0deg,
+      var(--accent) 45deg,
+      #fff6dd 95deg,
+      var(--accent) 145deg,
+      transparent 215deg,
+      transparent 305deg,
+      var(--accent) 360deg
+    );
+    animation: rim-spin 5s linear infinite;
+    transition: opacity 450ms var(--ease-out-expo);
+  }
+
+  /* Halo. */
+  &::before {
+    inset: -14px;
+    filter: blur(18px);
+    opacity: calc(var(--rim, 0) * 0.85);
+  }
+
+  /* Hairline. */
+  &::after {
+    inset: -2px;
+    opacity: var(--rim, 0);
+  }
+}
+
+@keyframes rim-spin {
+  to {
+    --rim-angle: 360deg;
   }
 }
 

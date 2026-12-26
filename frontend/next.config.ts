@@ -29,6 +29,11 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname),
   },
 
+  /* Dev only: Next 16 blocks its dev scripts for any origin but "localhost",
+     so opening the site as http://127.0.0.1:3001 rendered the HTML but never
+     hydrated — no carousel, no video autoplay, dead buttons. */
+  allowedDevOrigins: ["127.0.0.1"],
+
   images: {
     remotePatterns: imageHosts,
 

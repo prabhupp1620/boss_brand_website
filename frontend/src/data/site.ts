@@ -8,6 +8,11 @@
  *
  * `getPageSection` throws when a key is missing rather than rendering an empty
  * heading: a silent blank on a marketing page is worse than a loud failure.
+ *
+ * The rest read the map from `getPageSections` / `getPageCopy` and pass each
+ * row through `sectionOr` with the copy the page shipped with, so a row that
+ * is missing (a database the migration has not reached) or switched off in
+ * the CRM puts the original wording back instead of breaking the page.
  */
 
 import { apiGet } from "@/lib/api";
@@ -50,6 +55,63 @@ export async function getPageSections(
     query: { prefix },
   });
   return Object.fromEntries(sections.map((s) => [s.key, s]));
+}
+
+/**
+ * A page's own sections plus its hero, in one map: `track.*` and
+ * `page.track.*` together. `page` is the key segment ("track", "ourwork").
+ */
+export async function getPageCopy(
+  page: string,
+): Promise<Record<string, PageSection>> {
+  const [sections, heroes] = await Promise.all([
+    getPageSections(`${page}.`),
+    getPageSections(`page.${page}.`),
+  ]);
+  return { ...sections, ...heroes };
+}
+
+/** The copy a section shows when it has no row. Only `title` is required. */
+export type SectionDefaults = Partial<Omit<PageSection, "key">> & {
+  title: string;
+};
+
+/**
+ * The row if there is one, otherwise the built-in copy.
+ *
+ * All or nothing on purpose: a row that exists is used as written, so a field
+ * cleared in the CRM stays cleared rather than reverting to the default.
+ */
+export function sectionOr(
+  section: PageSection | undefined,
+  defaults: SectionDefaults,
+): PageSection {
+  if (section) return section;
+  return {
+    key: "",
+    eyebrow: null,
+    highlight: null,
+    description: null,
+    ctaLabel: null,
+    ctaHref: null,
+    note: null,
+    ...defaults,
+  };
+}
+
+/**
+ * Fill `{name}` placeholders in CRM copy with live values — a SKU count, the
+ * company's city. Unknown names are left as typed so a typo shows up on the
+ * page rather than vanishing.
+ */
+export function fillTokens(
+  text: string | null,
+  values: Record<string, string | number>,
+): string | null {
+  if (text === null) return null;
+  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
+    Object.hasOwn(values, name) ? String(values[name]) : match,
+  );
 }
 
 export async function getContentBlocks(section: string): Promise<ContentBlock[]> {

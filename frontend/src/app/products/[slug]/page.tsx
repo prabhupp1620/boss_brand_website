@@ -8,6 +8,7 @@ import {
   productBySlug,
   productsIn,
 } from "@/data/products";
+import { getPageSections, sectionOr } from "@/data/site";
 import { formatNumber } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
 import { Aurora } from "@/components/ui/aurora";
@@ -33,7 +34,21 @@ export async function generateMetadata(
 
   return {
     title: product.name,
-    description: `${product.fabric}${product.gsm ? `, ${product.gsm}` : ""}. MOQ ${formatNumber(product.moq)} units, ${product.colours.length} colourways, sizes ${product.sizes[0]}–${product.sizes.at(-1)}. Custom branding; bulk pricing on request.`,
+    /* Assembled from parts rather than one template: a gift set has neither
+       colourways nor a size run, and the naive version rendered
+       "0 colourways, sizes undefined-undefined" for one. The fabric clause
+       carries no trailing stop so the join does not produce "GSM., MOQ". */
+    description:
+      [
+        `${product.fabric}${product.gsm ? `, ${product.gsm}` : ""}`,
+        `MOQ ${formatNumber(product.moq)} units`,
+        product.colours.length > 0 ? `${product.colours.length} colourways` : null,
+        product.sizes.length > 0
+          ? `sizes ${product.sizes[0]}\u2013${product.sizes.at(-1)}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(", ") + ". Custom branding; bulk pricing on request.",
     alternates: { canonical: `/products/${slug}` },
     openGraph: {
       title: `${product.name} | BOSS`,
@@ -53,20 +68,32 @@ export default async function ProductPage(
   const collection = await collectionBySlug(product.collection);
   if (!collection) notFound();
 
+  const [inCollection, copy] = await Promise.all([
+    productsIn(product.collection),
+    getPageSections("product."),
+  ]);
   // Same collection, this product excluded.
-  const related = (await productsIn(product.collection)).filter(
-    (p) => p.slug !== product.slug,
-  );
+  const related = inCollection.filter((p) => p.slug !== product.slug);
+  const spec = sectionOr(copy["product.specification"], {
+    title: "Specification",
+    description:
+      "Every figure is confirmed against your tech pack before production. Custom fabric, weight and trims are available on contract runs.",
+    ctaLabel: "Request a sample",
+    ctaHref: "/quote?intent=sample",
+  });
 
   const specs: { label: string; value: string }[] = [
     { label: "Silhouette", value: GARMENT_LABELS[product.garment] },
     { label: "Fabric", value: product.fabric },
     ...(product.gsm ? [{ label: "Weight", value: product.gsm }] : []),
-    { label: "Size run", value: product.sizes.join(" · ") },
     {
-      label: "Colourways",
-      value: product.colours.map((c) => c.name).join(", "),
+      label: "Size run",
+      value: product.sizes.length > 0 ? product.sizes.join(" · ") : "One size",
     },
+    /* Gift sets have no colourways - leave the row out rather than show a blank. */
+    ...(product.colours.length > 0
+      ? [{ label: "Colourways", value: product.colours.map((c) => c.name).join(", ") }]
+      : []),
     { label: "Minimum order", value: `${formatNumber(product.moq)} units` },
     { label: "Branding", value: "Screen print, embroidery, DTF or sublimation" },
     { label: "Lead time", value: "Sample 5–7 days · bulk 18–24 days" },
@@ -167,18 +194,18 @@ export default async function ProductPage(
         <Container>
           <div className="grid gap-10 lg:grid-cols-[20rem_1fr] lg:gap-16">
             <Reveal>
-              <h2 className="text-display-sm">Specification</h2>
-              <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted">
-                Every figure is confirmed against your tech pack before
-                production. Custom fabric, weight and trims are available on
-                contract runs.
-              </p>
+              <h2 className="text-display-sm">{spec.title}</h2>
+              {spec.description && (
+                <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted">
+                  {spec.description}
+                </p>
+              )}
               <ButtonLink
-                href="/quote?intent=sample"
+                href={spec.ctaHref ?? "/quote?intent=sample"}
                 variant="secondary"
                 className="mt-6"
               >
-                Request a sample
+                {spec.ctaLabel ?? "Request a sample"}
                 <ArrowRight className="size-4" strokeWidth={2.2} />
               </ButtonLink>
             </Reveal>

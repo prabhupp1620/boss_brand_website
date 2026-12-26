@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock3, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { getCompany } from "@/data/company";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
@@ -10,9 +10,11 @@ import {
   getBrandingLabelsBySlug,
   getQuoteBrandingLabels,
 } from "@/data/customization";
-import { getProducts } from "@/data/products";
-import { getContentBlocks } from "@/data/site";
+import { getCollections, getProducts } from "@/data/products";
+import { getContentBlocks, getFaqs, getPageCopy, sectionOr } from "@/data/site";
 import { iconByName } from "@/lib/icons";
+import { getSession } from "@/lib/session";
+import { FaqJsonLd, FaqSection } from "@/components/ui/faq-section";
 
 export const metadata: Metadata = {
   title: "Request a Quote",
@@ -24,14 +26,36 @@ export const metadata: Metadata = {
 export default async function QuotePage() {
   // The form needs the catalogue (to render basket lines), the contact
   // details, and the branding labels exactly as the API stores them.
-  const [company, products, brandingLabels, brandingBySlug, promises] =
-    await Promise.all([
+  const [
+    company,
+    products,
+    brandingLabels,
+    brandingBySlug,
+    promises,
+    account,
+    collections,
+    faqs,
+    copy,
+  ] = await Promise.all([
       getCompany(),
       getProducts(),
       getQuoteBrandingLabels(),
       getBrandingLabelsBySlug(),
       getContentBlocks("quote.promises"),
+      // Signed-in buyers get their contact block filled in for them.
+      getSession(),
+      // The product-category list. Taken from the collections rather than
+      // hard-coded, so a department added to the catalogue appears here
+      // without a deploy.
+      getCollections(),
+      getFaqs("quote"),
+      getPageCopy("quote"),
     ]);
+  const hero = sectionOr(copy["page.quote.hero"], {
+    title: "Request a quote",
+    description:
+      "Send a tech pack, a reference, or just the quantities. Anything in your enquiry is carried over automatically.",
+  });
 
   return (
     <>
@@ -56,11 +80,20 @@ export default async function QuotePage() {
               </ol>
             </nav>
 
-            <h1 className="text-display-md">Request a quote</h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-              Send a tech pack, a reference, or just the quantities. Anything in
-              your enquiry is carried over automatically.
-            </p>
+            <h1 className="text-display-md">
+              {hero.title}
+              {hero.highlight && (
+                <>
+                  {" "}
+                  <span className="text-accent-text">{hero.highlight}</span>
+                </>
+              )}
+            </h1>
+            {hero.description && (
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+                {hero.description}
+              </p>
+            )}
           </Reveal>
         </Container>
       </section>
@@ -87,6 +120,8 @@ export default async function QuotePage() {
                   products={products}
                   brandingLabels={brandingLabels}
                   brandingBySlug={brandingBySlug}
+                  account={account}
+                  collections={collections}
                 />
               </Suspense>
             </Reveal>
@@ -138,6 +173,9 @@ export default async function QuotePage() {
           </div>
         </Container>
       </section>
+
+      <FaqJsonLd faqs={faqs} />
+      <FaqSection faqs={faqs} section={copy["quote.faq"]} />
     </>
   );
 }

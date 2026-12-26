@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -63,12 +63,18 @@ export function Field({
   type = "text",
   min,
   max,
+  autoComplete,
+  placeholder,
   ...props
 }: BaseProps & {
   type?: string;
   /** Range bounds — `type="date"` uses these to block invalid days. */
   min?: string;
   max?: string;
+  /** Password managers need this on the sign-in and register forms; without
+      it browsers guess, and they guess badly on a combined auth dialog. */
+  autoComplete?: string;
+  placeholder?: string;
 }) {
   const id = useId();
   const { label, name, error, hint, required, defaultValue, className } = props;
@@ -81,6 +87,8 @@ export function Field({
         required={required}
         min={min}
         max={max}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
         defaultValue={defaultValue}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
@@ -178,17 +186,28 @@ export function Honeypot() {
  * *external* origin that sent the visitor to the site, which is the thing
  * worth recording anyway.
  */
-export function Attribution({ params }: { params: URLSearchParams }) {
-  const [referrer, setReferrer] = useState("");
+/* `document.referrer` is fixed for the life of the document, so there is
+   nothing to subscribe to — hence the no-op subscribe. Read through
+   `useSyncExternalStore` rather than an effect that calls setState: the
+   effect version renders once with "" and then immediately again with the
+   real value, which is both a wasted render and the thing
+   `react-hooks/set-state-in-effect` exists to catch. The server snapshot is
+   "" because there is no referrer to read during SSR. */
+const subscribeToReferrer = () => () => {};
+const getReferrer = () => document.referrer;
+const getServerReferrer = () => "";
 
-  useEffect(() => {
-    setReferrer(document.referrer);
-  }, []);
+export function Attribution({ params }: { params: URLSearchParams }) {
+  const referrer = useSyncExternalStore(
+    subscribeToReferrer,
+    getReferrer,
+    getServerReferrer,
+  );
 
   const passthrough: [string, string][] = [
-    // Which button was pressed. "Book a factory call" and a plain /contact
-    // visit otherwise submit an identical payload, so sales cannot tell a
-    // call request from a general enquiry.
+    // Which button was pressed. The homepage's "Schedule a call" and a plain
+    // /contact visit otherwise submit an identical payload, so sales cannot
+    // tell a call request from a general enquiry.
     ["intent", params.get("intent") ?? ""],
     ["prefillProduct", params.get("product") ?? ""],
     ["prefillQty", params.get("qty") ?? ""],

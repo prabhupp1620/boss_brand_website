@@ -9,7 +9,7 @@ import {
   getProducts,
   productsIn,
 } from "@/data/products";
-import { getContentBlocks } from "@/data/site";
+import { getContentBlocks, getPageSections, sectionOr } from "@/data/site";
 import { formatNumber } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
 import { Aurora } from "@/components/ui/aurora";
@@ -55,11 +55,15 @@ export default async function CollectionPage(
 
   // One catalogue fetch covers this collection's grid and the "other
   // collections" strip at the foot of the page.
-  const [allProducts, collections, proof] = await Promise.all([
+  const [allProducts, collections, proof, copy] = await Promise.all([
     getProducts(),
     getCollections(),
     getContentBlocks("collection.proof"),
+    getPageSections("collection."),
   ]);
+  const othersCopy = sectionOr(copy["collection.others"], {
+    title: "Browse other collections",
+  });
   const products = allProducts.filter((p) => p.collection === slug);
   const others = collections.filter((c) => c.slug !== slug);
   const countIn = (s: string) =>
@@ -191,7 +195,7 @@ export default async function CollectionPage(
       <section className="border-t border-line bg-surface section-y">
         <Container>
           <Reveal>
-            <h2 className="text-display-sm">Browse other collections</h2>
+            <h2 className="text-display-sm">{othersCopy.title}</h2>
           </Reveal>
 
           <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

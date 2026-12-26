@@ -7,7 +7,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
-  Headset,
   Menu,
   PackageSearch,
   MessageCircle,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import type { NavItem } from "@/data/navigation";
 import type { Company } from "@/data/company";
+import type { Account } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
@@ -24,6 +24,9 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 /* ⚠️ Dev tool — remove this import and <PaletteMenu /> once a design is chosen. */
 import { PaletteMenu } from "@/components/dev/palette-menu";
 import { useEnquiryCount } from "@/lib/enquiry-store";
+import { AccountMenu } from "@/components/auth/account-menu";
+import { SearchOverlay } from "@/components/search/search-overlay";
+import { UtilityBar } from "./utility-bar";
 import { MobileNav } from "./mobile-nav";
 
 /**
@@ -34,13 +37,17 @@ import { MobileNav } from "./mobile-nav";
 export function SiteHeader({
   company,
   nav,
+  account,
 }: {
   company: Company;
   nav: NavItem[];
+  /** Resolved on the server; `null` when nobody is signed in. */
+  account: Account | null;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [openPanel, setOpenPanel] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const enquiryUnits = useEnquiryCount();
 
   useEffect(() => {
@@ -48,6 +55,20 @@ export function SiteHeader({
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /* ⌘K / Ctrl-K opens search, the convention people now expect. "/" is
+     deliberately not bound: it would swallow the slash in every other input
+     on the page. */
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const transparent = !scrolled && !openPanel;
@@ -71,45 +92,14 @@ export function SiteHeader({
       >
         <div className="scroll-progress bg-grad-accent h-full w-full" />
       </div>
-      {/* Announcement bar — the orange anchor at the top of the page.
-          Collapses on scroll to reclaim vertical space. */}
-      <div
-        className={cn(
-          "hidden overflow-hidden surface-inverse text-white/85 transition-all duration-500 ease-[var(--ease-out-expo)] lg:block",
-          scrolled ? "h-0 opacity-0" : "h-9 opacity-100",
-        )}
-      >
-        <Container className="flex h-9 items-center justify-between text-[0.75rem]">
-          <p className="flex items-center gap-2">
-            <span className="relative flex size-1.5">
-              <span className="absolute inline-flex size-full animate-pulse-dot rounded-full bg-white" />
-            </span>
-            Free shipping above <span className="tabular">₹999</span> · Bulk
-            pricing on every SKU · Pan-India delivery
-          </p>
-          <div className="flex items-center gap-6">
-            <a
-              href={company.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 transition-colors hover:text-white"
-            >
-              <MessageCircle className="size-3.5" strokeWidth={1.8} />
-              WhatsApp
-            </a>
-            <Link href="/contact" className="transition-colors hover:text-white">
-              Contact
-            </Link>
-            <a
-              href={`tel:${company.phoneRaw}`}
-              className="flex items-center gap-1.5 transition-colors hover:text-white"
-            >
-              <Headset className="size-3.5" strokeWidth={1.8} />
-              {company.phone}
-            </a>
-          </div>
-        </Container>
-      </div>
+      {/* Utility strip — Track order, delivery check and search, plus the
+          contact details the announcement bar used to carry. Collapses on
+          scroll to reclaim vertical space. */}
+      <UtilityBar
+        company={company}
+        scrolled={scrolled}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
 
       {/* Main bar */}
       <div
@@ -129,7 +119,12 @@ export function SiteHeader({
       >
         <Container
           className={cn(
-            "flex items-center gap-3 transition-[height] duration-500 ease-[var(--ease-out-expo)] lg:gap-6",
+            /* lg:gap-4, not 6: the account control added ~45px to a row
+               that already filled the container at 1440. Tightening the three
+               gaps and the nav padding below buys it back without dropping
+               WhatsApp or the cart, neither of which has anywhere else to
+               live once the utility strip collapses on scroll. */
+            "flex items-center gap-3 transition-[height] duration-500 ease-[var(--ease-out-expo)] lg:gap-4",
             scrolled ? "h-16" : "h-[4.5rem]",
           )}
         >
@@ -147,7 +142,7 @@ export function SiteHeader({
                   onFocus={() => setOpenPanel(item.panel ? item.label : null)}
                   aria-expanded={item.panel ? active : undefined}
                   className={cn(
-                    "group/nav relative flex items-center gap-1 rounded-full px-3 py-2 text-[0.875rem] font-medium whitespace-nowrap transition-colors duration-200",
+                    "group/nav relative flex items-center gap-1 rounded-full px-2.5 py-2 text-[0.875rem] font-medium whitespace-nowrap transition-colors duration-200",
                     active
                       ? "text-accent-text"
                       : "text-foreground/70 hover:text-foreground",
@@ -158,7 +153,7 @@ export function SiteHeader({
                   <span
                     aria-hidden
                     className={cn(
-                      "bg-grad-accent absolute inset-x-3.5 bottom-1 h-0.5 origin-center scale-x-0 rounded-full transition-transform duration-400 ease-[var(--ease-out-expo)] group-hover/nav:scale-x-100",
+                      "bg-grad-accent absolute inset-x-3 bottom-1 h-0.5 origin-center scale-x-0 rounded-full transition-transform duration-400 ease-[var(--ease-out-expo)] group-hover/nav:scale-x-100",
                       active && "scale-x-100",
                     )}
                   />
@@ -189,6 +184,7 @@ export function SiteHeader({
                 room for the logo and the menu trigger. */}
             <button
               type="button"
+              onClick={() => setSearchOpen(true)}
               aria-label="Search products"
               className="hidden size-9 place-items-center rounded-md text-foreground/70 transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground min-[400px]:grid"
             >
@@ -197,10 +193,16 @@ export function SiteHeader({
 
             <ThemeToggle className="hidden min-[400px]:grid" />
 
-            {/* ⚠️ Design palette switcher — decision tool, remove before launch. */}
-            <div className="hidden lg:block">
-              <PaletteMenu />
-            </div>
+            {/* ⚠️ Design palette switcher — decision tool, remove before
+                launch. Development only: it is ~156px wide and the action row
+                has no room for it beside the account controls, where it
+                pushed "Register" off the edge of the bar. The full switcher
+                lives at /dev/palettes either way. */}
+            {process.env.NODE_ENV === "development" && (
+              <div className="hidden 2xl:block">
+                <PaletteMenu />
+              </div>
+            )}
 
             <a
               href={company.whatsapp}
@@ -225,6 +227,10 @@ export function SiteHeader({
                 </span>
               )}
             </Link>
+
+            {/* Account. Sits left of the CTA so the strongest action on the
+                bar stays rightmost. */}
+            <AccountMenu account={account} className="hidden md:flex" />
 
             <ButtonLink
               href="/quote"
@@ -265,7 +271,11 @@ export function SiteHeader({
         onClose={() => setMobileOpen(false)}
         company={company}
         nav={nav}
+        account={account}
+        onOpenSearch={() => setSearchOpen(true)}
       />
+
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 }

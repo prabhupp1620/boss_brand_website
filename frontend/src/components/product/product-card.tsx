@@ -33,7 +33,15 @@ const IMAGE_SIZES =
  * the vector garment silhouette when it doesn't.
  */
 export function ProductCard({ product }: { product: Product }) {
-  const [colour, setColour] = useState(product.colours[0]);
+  /* `colours` can be empty, and `colours[0]` is then undefined.
+     Gift sets - a notebook and a pen in a box - have no colourways and no
+     size run, and reading `.name` off that undefined is what took the home
+     page and /products down with a 500 the moment the first one was added
+     in the CRM. Everything below treats "no colour" as a real state rather
+     than an impossible one. */
+  const [colour, setColour] = useState<(typeof product.colours)[number] | undefined>(
+    product.colours[0],
+  );
   const [added, setAdded] = useState(false);
 
   const status = STATUS_LABEL[product.status];
@@ -44,14 +52,18 @@ export function ProductCard({ product }: { product: Product }) {
   function quickAdd(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    const per = Math.floor(product.moq / product.sizes.length);
-    const remainder = product.moq - per * product.sizes.length;
+    /* No sizes means no run to spread across - dividing by zero here gave
+       Infinity and an empty basket line. A sizeless product is ordered as a
+       flat quantity under a single "One size" key instead. */
+    const sizes = product.sizes.length > 0 ? product.sizes : ["One size"];
+    const per = Math.floor(product.moq / sizes.length);
+    const remainder = product.moq - per * sizes.length;
     addToEnquiry({
       productSlug: product.slug,
-      colourName: colour.name,
-      colourHex: colour.hex,
+      colourName: colour?.name,
+      colourHex: colour?.hex,
       quantities: Object.fromEntries(
-        product.sizes.map((sz, i) => [sz, per + (i === 0 ? remainder : 0)]),
+        sizes.map((sz, i) => [sz, per + (i === 0 ? remainder : 0)]),
       ),
     });
     setAdded(true);
@@ -118,7 +130,7 @@ export function ProductCard({ product }: { product: Product }) {
           </>
         ) : (
           <div className="relative flex size-full items-center justify-center p-6 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.08] group-hover:-translate-y-1">
-            <Garment type={product.garment} colour={colour.hex} />
+            <Garment type={product.garment} colour={colour?.hex} />
           </div>
         )}
 
@@ -212,9 +224,10 @@ export function ProductCard({ product }: { product: Product }) {
 
         {/* Colourways + the active name on the same line. z-10 so the swatches
             stay clickable above the card's hover layers. */}
+        {product.colours.length > 0 && (
         <div className="relative z-10 mt-3 flex items-center gap-1.5">
           {product.colours.slice(0, 5).map((c) => {
-            const active = c.hex === colour.hex;
+            const active = c.hex === colour?.hex;
             return (
               <button
                 key={c.hex}
@@ -245,9 +258,10 @@ export function ProductCard({ product }: { product: Product }) {
             </span>
           )}
           <span className="ml-auto truncate pl-2 text-[0.6875rem] text-muted">
-            {colour.name}
+            {colour?.name}
           </span>
         </div>
+        )}
 
         {/* One meta row: size range and MOQ, the two specs that decide whether
             a buyer reads on. */}

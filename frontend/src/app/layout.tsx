@@ -5,7 +5,9 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { getCompany } from "@/data/company";
 import { getNavigation } from "@/data/navigation";
 import { getSiteSettings } from "@/data/catalog";
+import { getSession } from "@/lib/session";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { WhatsappFloat } from "@/components/layout/whatsapp-float";
 import "./globals.css";
 
 /* Variable fonts only — one file each, no weight-by-weight requests. */
@@ -67,8 +69,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Chrome shared by every page: contact details and the menus.
-  const [company, navigation] = await Promise.all([getCompany(), getNavigation()]);
+  // Chrome shared by every page: contact details, the menus, and who is
+  // signed in. `getSession` reads an httpOnly cookie, which opts the layout
+  // into dynamic rendering — unavoidable for a header that greets you by
+  // name, and the page bodies keep their own caching.
+  const [company, navigation, account] = await Promise.all([
+    getCompany(),
+    getNavigation(),
+    getSession(),
+  ]);
 
   return (
     <html
@@ -89,9 +98,13 @@ export default async function RootLayout({
         <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col">
-        <SiteHeader company={company} nav={navigation.primary} />
+        <SiteHeader company={company} nav={navigation.primary} account={account} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        {/* Outside <main> so it is not announced as page content, and last in
+            the DOM so it is the final stop in the tab order rather than an
+            interruption between the nav and the page. */}
+        <WhatsappFloat />
       </body>
     </html>
   );

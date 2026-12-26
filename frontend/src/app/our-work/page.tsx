@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { getProjects, getProjectSectors } from "@/data/projects";
 import { getSiteSettings } from "@/data/catalog";
-import { getPageSections } from "@/data/site";
+import { getFaqs, getPageSections, sectionOr } from "@/data/site";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ProjectGrid } from "@/components/our-work/project-grid";
+import { FaqJsonLd, FaqSection } from "@/components/ui/faq-section";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { projectsArePlaceholder } = await getSiteSettings();
@@ -26,14 +27,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OurWorkPage() {
-  const [projects, sectors, settings, copy, heroes] = await Promise.all([
+  const [projects, sectors, settings, copy, heroes, faqs] = await Promise.all([
     getProjects(),
     getProjectSectors(),
     getSiteSettings(),
     getPageSections("ourwork."),
     getPageSections("page.ourwork."),
+  
+    getFaqs("ourwork"),
   ]);
-  const hero = heroes["page.ourwork.hero"];
+  /* Hidden in the CRM (or not migrated yet) → today's wording, never a crash. */
+  const hero = sectionOr(heroes["page.ourwork.hero"], { title: "From Design Mockup to", highlight: "Real-World Impact.", description: "Requirement, products, quantity, branding and outcome \u2014 the whole picture on every project, not just a logo wall." });
   const arePlaceholder = settings.projectsArePlaceholder;
 
   return (
@@ -88,76 +92,85 @@ export default async function OurWorkPage() {
       </section>
 
       {/* What a project actually involves — real process, no invented outcomes */}
-      <section className="border-t border-line bg-surface section-y">
-        <Container>
-          <SectionHeading
-            scroll
-            eyebrow={copy["ourwork.process"].eyebrow ?? undefined}
-            title={copy["ourwork.process"].title}
-            description={copy["ourwork.process"].description ?? undefined}
-            action={
-              <ButtonLink href="/#how-it-works" variant="secondary" size="lg">
-                See the schedule
-                <ArrowRight className="size-4" strokeWidth={2.2} />
-              </ButtonLink>
-            }
-          />
-
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                n: "01",
-                t: "Requirement",
-                d: "Team size, sizes, sectors, deadline and branding.",
-              },
-              {
-                n: "02",
-                t: "Mockup",
-                d: "Your artwork placed on the actual product for sign-off.",
-              },
-              {
-                n: "03",
-                t: "Production",
-                d: "Sampled, approved, then run with inline inspection.",
-              },
-              {
-                n: "04",
-                t: "Handover",
-                d: "Packed by size or by recipient, delivered to the door.",
-              },
-            ].map((s) => (
-              <div key={s.n}>
-                <div className="card-surface h-full p-5">
-                  <p className="font-mono text-[0.6875rem] text-accent-text">
-                    {s.n}
-                  </p>
-                  <p className="mt-2.5 text-[1.0625rem] font-semibold">{s.t}</p>
-                  <p className="mt-1.5 text-[0.875rem] leading-relaxed text-muted">
-                    {s.d}
-                  </p>
+      {/* Hidden in the CRM → this block is left out. */}
+      {copy["ourwork.process"] && (
+        <section className="border-t border-line bg-surface section-y">
+          <Container>
+            <SectionHeading
+              scroll
+              eyebrow={copy["ourwork.process"].eyebrow ?? undefined}
+              title={copy["ourwork.process"].title}
+              description={copy["ourwork.process"].description ?? undefined}
+              action={
+                <ButtonLink href="/#how-it-works" variant="secondary" size="lg">
+                  See the schedule
+                  <ArrowRight className="size-4" strokeWidth={2.2} />
+                </ButtonLink>
+              }
+            />
+  
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  n: "01",
+                  t: "Requirement",
+                  d: "Team size, sizes, sectors, deadline and branding.",
+                },
+                {
+                  n: "02",
+                  t: "Mockup",
+                  d: "Your artwork placed on the actual product for sign-off.",
+                },
+                {
+                  n: "03",
+                  t: "Production",
+                  d: "Sampled, approved, then run with inline inspection.",
+                },
+                {
+                  n: "04",
+                  t: "Handover",
+                  d: "Packed by size or by recipient, delivered to the door.",
+                },
+              ].map((s) => (
+                <div key={s.n}>
+                  <div className="card-surface h-full p-5">
+                    <p className="font-mono text-[0.6875rem] text-accent-text">
+                      {s.n}
+                    </p>
+                    <p className="mt-2.5 text-[1.0625rem] font-semibold">{s.t}</p>
+                    <p className="mt-1.5 text-[0.875rem] leading-relaxed text-muted">
+                      {s.d}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
-      <section className="bg-background section-y">
-        <Container>
-          <SectionHeading
-            scroll
-            eyebrow={copy["ourwork.cta"].eyebrow ?? undefined}
-            title={copy["ourwork.cta"].title}
-            description={copy["ourwork.cta"].description ?? undefined}
-            action={
-              <ButtonLink href="/quote" size="lg">
-                Start Your Project
-                <ArrowRight className="size-4" strokeWidth={2.2} />
-              </ButtonLink>
-            }
-          />
-        </Container>
-      </section>
+      {/* Hidden in the CRM → this block is left out. */}
+      {copy["ourwork.cta"] && (
+        <section className="bg-background section-y">
+          <Container>
+            <SectionHeading
+              scroll
+              eyebrow={copy["ourwork.cta"].eyebrow ?? undefined}
+              title={copy["ourwork.cta"].title}
+              description={copy["ourwork.cta"].description ?? undefined}
+              action={
+                <ButtonLink href="/quote" size="lg">
+                  Start Your Project
+                  <ArrowRight className="size-4" strokeWidth={2.2} />
+                </ButtonLink>
+              }
+            />
+          </Container>
+        </section>
+      )}
+
+      <FaqJsonLd faqs={faqs} />
+      <FaqSection faqs={faqs} section={copy["ourwork.faq"]} />
     </>
   );
 }

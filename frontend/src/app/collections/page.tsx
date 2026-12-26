@@ -7,6 +7,8 @@ import { formatNumber } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
+import { FaqJsonLd, FaqSection } from "@/components/ui/faq-section";
+import { fillTokens, getFaqs, getPageCopy, sectionOr } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "All Collections",
@@ -16,10 +18,23 @@ export const metadata: Metadata = {
 };
 
 export default async function CollectionsIndexPage() {
-  const [collections, products] = await Promise.all([
+  const [collections, products, faqs, copy] = await Promise.all([
     getCollections(),
     getProducts(),
+    getFaqs("collections"),
+    getPageCopy("collections"),
   ]);
+
+  // {skus} in the standfirst is the live catalogue count.
+  const hero = sectionOr(copy["page.collections.hero"], {
+    title: "Eight departments.",
+    highlight: "One purchase order.",
+    description:
+      "{skus} SKUs in total. Every collection is stocked as blanks and open for custom production.",
+  });
+  const standfirst = fillTokens(hero.description, {
+    skus: formatNumber(products.length),
+  });
   // Count once here rather than per card: one fetch, not eight.
   const countIn = (slug: string) =>
     products.filter((p) => p.collection === slug).length;
@@ -48,17 +63,22 @@ export default async function CollectionsIndexPage() {
             </nav>
 
             <h1 className="text-display-lg">
-              Eight departments.
-              <br />
-              <span className="bg-gradient-to-r from-gold-600 via-gold-500 to-gold-400 bg-clip-text text-transparent">
-                One purchase order.
-              </span>
+              {hero.title}
+              {hero.highlight && (
+                <>
+                  <br />
+                  <span className="bg-gradient-to-r from-gold-600 via-gold-500 to-gold-400 bg-clip-text text-transparent">
+                    {hero.highlight}
+                  </span>
+                </>
+              )}
             </h1>
 
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-              {formatNumber(products.length)} SKUs in total. Every collection is
-              stocked as blanks and open for custom production.
-            </p>
+            {standfirst && (
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+                {standfirst}
+              </p>
+            )}
           </Reveal>
         </Container>
       </section>
@@ -120,6 +140,9 @@ export default async function CollectionsIndexPage() {
           </Reveal>
         </Container>
       </section>
+
+      <FaqJsonLd faqs={faqs} />
+      <FaqSection faqs={faqs} section={copy["collections.faq"]} />
     </>
   );
 }

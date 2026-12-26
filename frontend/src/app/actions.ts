@@ -101,7 +101,12 @@ const QUOTE_FIELDS = [
   "company",
   "email",
   "phone",
-  "destination",
+  "productCategory",
+  "state",
+  "city",
+  "quantity",
+  "purpose",
+  "language",
   "deadline",
   "notes",
   "basket",
@@ -162,8 +167,25 @@ export async function submitQuote(
     { name: "company", label: "Company" },
     { name: "email", label: "Work email", email: true },
     { name: "phone", label: "Phone" },
-    { name: "destination", label: "Delivery location" },
+    { name: "state", label: "State" },
+    { name: "city", label: "City" },
+    { name: "purpose", label: "Purpose" },
   ]);
+
+  /* Quantity is required and must be a positive whole number. Being BELOW
+     the 100-unit minimum is deliberately not an error — see MIN_ORDER_UNITS
+     in lib/enquiry-options.ts for why the form warns instead of refusing. */
+  const quantity = values.quantity ? Number(values.quantity) : null;
+  if (quantity === null) {
+    errors.quantity = "Quantity is required.";
+  } else if (!Number.isInteger(quantity) || quantity < 1) {
+    errors.quantity = "Enter a quantity as a whole number.";
+  }
+
+  /* `destination` is NOT NULL on the API and is what /track and the
+     back-office list render, so it is composed from the parts rather than
+     dropped. The parts are stored alongside it for filtering and routing. */
+  const destination = [values.city, values.state].filter(Boolean).join(", ");
 
   // Branding methods arrive as repeated checkbox values.
   const branding = data
@@ -207,7 +229,13 @@ export async function submitQuote(
     company: values.company,
     email: values.email,
     phone: values.phone,
-    destination: values.destination,
+    destination,
+    productCategory: values.productCategory || null,
+    state: values.state,
+    city: values.city,
+    quantity,
+    purpose: values.purpose,
+    language: values.language || null,
     deadline: values.deadline,
     notes: values.notes,
     branding,
@@ -227,5 +255,90 @@ export async function submitQuote(
     values: {},
     reference: result.data.reference,
     message: "Quote request received — costed options back within six hours.",
+  };
+}
+
+/* -------------------------------------------------------------- review */
+
+const REVIEW_FIELDS = [
+  "name",
+  "company",
+  "city",
+  "email",
+  "product",
+  "quantity",
+  "purpose",
+  "rating",
+  "orderReference",
+  "body",
+];
+
+/**
+ * A review submission.
+ *
+ * Nothing posted here reaches the website directly: the API stores it as
+ * `pending` and it only appears once someone publishes it. The success copy
+ * says so, because a review that vanishes on submit reads as a broken form.
+ *
+ * `orderReference` is optional and is the only route to the verified badge —
+ * the API checks it against the enquiry raised from the same email, so there
+ * is no field a submitter can set to award themselves one.
+ */
+export async function submitReview(
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const values = collect(data, REVIEW_FIELDS);
+  const errors = requireFields(values, [
+    { name: "name", label: "Your name" },
+    { name: "city", label: "City" },
+    { name: "email", label: "Email", email: true },
+    { name: "product", label: "What you ordered" },
+    { name: "body", label: "Your review", min: 20 },
+  ]);
+
+  const rating = Number(values.rating);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    errors.rating = "Pick a rating from 1 to 5.";
+  }
+
+  /* Optional, but a non-numeric quantity is a typo worth catching here
+     rather than as a 422 from the API. */
+  const quantity = values.quantity ? Number(values.quantity) : null;
+  if (quantity !== null && (!Number.isInteger(quantity) || quantity < 1)) {
+    errors.quantity = "Quantity must be a whole number.";
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { ok: false, errors, values };
+  }
+
+  const result = await apiPost<{ reference: string; status: string }>("/reviews", {
+    name: values.name,
+    company: values.company || null,
+    city: values.city,
+    email: values.email,
+    product: values.product,
+    quantity,
+    purpose: values.purpose || null,
+    rating,
+    orderReference: values.orderReference || null,
+    body: values.body,
+    // Honeypot: the API discards bot submissions and returns a fake
+    // reference, so a bot is never told it was caught.
+    website: text(data, "website"),
+  });
+
+  if (!result.ok) {
+    return { ok: false, errors: {}, values, message: result.message };
+  }
+
+  return {
+    ok: true,
+    errors: {},
+    values: {},
+    reference: result.data.reference,
+    message:
+      "Thanks — your review is with our team. We check every one before it goes up, usually within a working day.",
   };
 }

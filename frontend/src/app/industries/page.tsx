@@ -9,9 +9,10 @@ import Image from "next/image";
 import { StaggerIn } from "@/components/ui/stagger-in";
 import { SlideBackdrop, type PatternName } from "@/components/home/slide-backdrop";
 import { getCollections } from "@/data/products";
-import { getPageSections } from "@/data/site";
+import { getFaqs, getPageSections, sectionOr } from "@/data/site";
 import type { Collection } from "@/types";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { FaqJsonLd, FaqSection } from "@/components/ui/faq-section";
 
 export const metadata: Metadata = {
   title: "Industries We Serve",
@@ -46,13 +47,16 @@ function cutoutFor(industry: Industry, collections: Collection[]) {
 }
 
 export default async function IndustriesPage() {
-  const [industries, collections, copy, heroes] = await Promise.all([
+  const [industries, collections, copy, heroes, faqs] = await Promise.all([
     getIndustries(),
     getCollections(),
     getPageSections("industries."),
     getPageSections("page.industries."),
+  
+    getFaqs("industries"),
   ]);
-  const hero = heroes["page.industries.hero"];
+  /* Hidden in the CRM (or not migrated yet) → today's wording, never a crash. */
+  const hero = sectionOr(heroes["page.industries.hero"], { title: "Built for", highlight: "Your Industry.", description: "Every sector dresses its people differently. These are the ten we work with most, and what each typically orders." });
 
   return (
     <>
@@ -168,22 +172,28 @@ export default async function IndustriesPage() {
       </section>
 
       {/* Closing CTA — spec §46 places one at the end, not after every block */}
-      <section className="border-t border-line bg-surface section-y">
-        <Container>
-          <SectionHeading
-            scroll
-            eyebrow={copy["industries.cta"].eyebrow ?? undefined}
-            title={copy["industries.cta"].title}
-            description={copy["industries.cta"].description ?? undefined}
-            action={
-              <ButtonLink href="/quote" size="lg">
-                Talk to Our Team
-                <ArrowRight className="size-4" strokeWidth={2.2} />
-              </ButtonLink>
-            }
-          />
-        </Container>
-      </section>
+      {/* Hidden in the CRM → this block is left out. */}
+      {copy["industries.cta"] && (
+        <section className="border-t border-line bg-surface section-y">
+          <Container>
+            <SectionHeading
+              scroll
+              eyebrow={copy["industries.cta"].eyebrow ?? undefined}
+              title={copy["industries.cta"].title}
+              description={copy["industries.cta"].description ?? undefined}
+              action={
+                <ButtonLink href="/quote" size="lg">
+                  Talk to Our Team
+                  <ArrowRight className="size-4" strokeWidth={2.2} />
+                </ButtonLink>
+              }
+            />
+          </Container>
+        </section>
+      )}
+
+      <FaqJsonLd faqs={faqs} />
+      <FaqSection faqs={faqs} section={copy["industries.faq"]} />
     </>
   );
 }

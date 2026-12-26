@@ -27,6 +27,26 @@ const ICONS = {
   storefronts: Store,
 } as const;
 
+/**
+ * Where each route's card sends you.
+ *
+ * The card used to link to `/${slug}` — /ready-to-ship, /contract-manufacturing
+ * and /storefronts — none of which are routes this site has. All three cards
+ * 404'd. There is no per-route landing page to point at, so each one goes to
+ * the page that actually starts that way of buying, and the label says which
+ * rather than leaving a generic "explore" on a link that changes subject.
+ *
+ * `capabilities` is API data, so a slug added later falls back to /quote
+ * instead of inventing another dead URL.
+ */
+const ROUTE_CTA: Record<string, { href: string; label: string }> = {
+  "ready-to-ship": { href: "/products", label: "Browse stocked blanks" },
+  "contract-manufacturing": { href: "/quote", label: "Send a tech pack" },
+  // No storefront page exists yet; this one genuinely is a conversation.
+  storefronts: { href: "/contact", label: "Talk to us about a storefront" },
+};
+const FALLBACK_CTA = { href: "/quote", label: "Explore this route" };
+
 /** The axes every route is compared on, in display order. */
 const AXES = [
   { key: "moq", label: "Minimum order", Icon: Layers },
@@ -136,6 +156,7 @@ function RouteCard({
   className?: string;
 }) {
   const Icon = ICONS[capability.slug as keyof typeof ICONS];
+  const cta = ROUTE_CTA[capability.slug] ?? FALLBACK_CTA;
 
   return (
     <div
@@ -225,10 +246,10 @@ function RouteCard({
         </ul>
 
         <Link
-          href={`/${capability.slug}`}
+          href={cta.href}
           className="mt-7 inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
         >
-          Explore this route
+          {cta.label}
           <ArrowUpRight
             className="size-4 text-accent-text transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             strokeWidth={2.2}

@@ -40,7 +40,12 @@ export function ProductDetail({
   product: Product;
   collection: Collection;
 }) {
-  const [colour, setColour] = useState(product.colours[0]);
+  /* Undefined when the product has no colourways - a gift set, for instance.
+     Reading `.name` off that is what 500'd this page in production once the
+     first colourless product was added in the CRM. */
+  const [colour, setColour] = useState<(typeof product.colours)[number] | undefined>(
+    product.colours[0],
+  );
   const [shot, setShot] = useState(0);
   const [qtyBySize, setQtyBySize] = useState<Record<string, number>>({});
   const [added, setAdded] = useState(false);
@@ -59,8 +64,8 @@ export function ProductDetail({
   function handleAdd() {
     addToEnquiry({
       productSlug: product.slug,
-      colourName: colour.name,
-      colourHex: colour.hex,
+      colourName: colour?.name,
+      colourHex: colour?.hex,
       quantities: qtyBySize,
     });
     setQtyBySize({});
@@ -73,12 +78,17 @@ export function ProductDetail({
   }
 
   /** Spread a target total across the size run, remainder onto the first size. */
+  /* A product with no size run - a gift set - is still orderable, as a flat
+     quantity under one key. Without this the size grid rendered empty, the
+     presets divided by zero, and the product could not be added at all. */
+  const orderSizes = product.sizes.length > 0 ? product.sizes : ["One size"];
+
   function quickFill(target: number) {
-    const per = Math.floor(target / product.sizes.length);
-    const remainder = target - per * product.sizes.length;
+    const per = Math.floor(target / orderSizes.length);
+    const remainder = target - per * orderSizes.length;
     setQtyBySize(
       Object.fromEntries(
-        product.sizes.map((s, i) => [s, per + (i === 0 ? remainder : 0)]),
+        orderSizes.map((s, i) => [s, per + (i === 0 ? remainder : 0)]),
       ),
     );
   }
@@ -120,7 +130,7 @@ export function ProductDetail({
             />
           ) : (
             <div className="relative z-10 flex size-full items-center justify-center p-14 transition-transform duration-[900ms] ease-[var(--ease-out-expo)] group-hover/gal:scale-[1.04]">
-              <Garment type={product.garment} colour={colour.hex} />
+              <Garment type={product.garment} colour={colour?.hex} />
             </div>
           )}
 
@@ -206,7 +216,9 @@ export function ProductDetail({
               Sizes
             </dt>
             <dd className="mt-1 font-display text-xl font-bold">
-              {product.sizes[0]}–{product.sizes.at(-1)}
+              {product.sizes.length > 0
+                ? `${product.sizes[0]}–${product.sizes.at(-1)}`
+                : "One size"}
             </dd>
           </div>
           <div>
@@ -214,16 +226,20 @@ export function ProductDetail({
               Colourways
             </dt>
             <dd className="tabular mt-1 font-display text-xl font-bold">
-              {product.colours.length}
+              {/* "0" under a Colourways heading reads as data missing;
+                  an em dash reads as "not applicable to this product". */}
+              {product.colours.length > 0 ? product.colours.length : "—"}
             </dd>
           </div>
         </dl>
 
-        {/* Colourways */}
+        {/* Colourways — omitted entirely for a product that has none, rather
+            than shown as an empty row under a heading. */}
+        {product.colours.length > 0 && (
         <div className="mt-7">
           <div className="flex items-baseline justify-between">
             <p className="eyebrow text-muted">Colourway</p>
-            <p className="text-[0.8125rem] font-medium">{colour.name}</p>
+            <p className="text-[0.8125rem] font-medium">{colour?.name}</p>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {product.colours.map((c) => (
@@ -232,11 +248,11 @@ export function ProductDetail({
                 type="button"
                 onClick={() => setColour(c)}
                 aria-label={c.name}
-                aria-pressed={c.hex === colour.hex}
+                aria-pressed={c.hex === colour?.hex}
                 title={c.name}
                 className={cn(
                   "grid size-9 place-items-center rounded-full border transition-all duration-200",
-                  c.hex === colour.hex
+                  c.hex === colour?.hex
                     ? "border-accent ring-2 ring-accent/25"
                     : "border-line-strong hover:border-foreground/40",
                 )}
@@ -255,6 +271,7 @@ export function ProductDetail({
             </p>
           )}
         </div>
+        )}
 
         {/* Size run — the B2B way to order: a quantity per size, not one number */}
         <div className="mt-8">
@@ -283,7 +300,7 @@ export function ProductDetail({
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-            {product.sizes.map((size) => (
+            {orderSizes.map((size) => (
               <label
                 key={size}
                 className={cn(

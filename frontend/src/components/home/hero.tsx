@@ -3,7 +3,8 @@ import { CountUp } from "@/components/ui/count-up";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { Aurora } from "@/components/ui/aurora";
-import { HeroCarousel } from "./hero-carousel";
+import { HeroCarousel, type HeroVideo } from "./hero-carousel";
+import type { SiteSettings } from "@/data/catalog";
 
 /**
  * The banner.
@@ -17,7 +18,39 @@ import { HeroCarousel } from "./hero-carousel";
  * collection name and rotates. If the positioning line needs to come back it
  * belongs above the carousel as a strapline, not inside a slide.
  */
-export function Hero({ stats, collections }: { stats: Stat[]; collections: Collection[] }) {
+/**
+ * The banner carousel's leading film, or nothing.
+ *
+ * Built here rather than inside the carousel so the carousel stays a
+ * presentational component that takes slides — it has no business knowing
+ * what a SiteSettings row looks like. A blank URL means no film, which is
+ * how the banner behaves before any footage is uploaded.
+ */
+function filmSlide(settings: SiteSettings): HeroVideo | null {
+  const src = settings.heroSlideVideoUrl;
+  if (!src) return null;
+  return {
+    src,
+    poster: settings.heroSlideVideoPoster ?? null,
+    title: settings.heroSlideVideoTitle ?? "Inside the floor",
+    tagline:
+      settings.heroSlideVideoBlurb ??
+      "Fabric to finished carton, on one floor.",
+    label: settings.heroSlideVideoLabel ?? null,
+    href: settings.heroSlideVideoHref ?? "/our-work",
+  };
+}
+
+export function Hero({
+  stats,
+  collections,
+  settings,
+}: {
+  stats: Stat[];
+  collections: Collection[];
+  /** Carries the banner's intro film and factory shot. */
+  settings: SiteSettings;
+}) {
   return (
     <section className="relative overflow-hidden surface-inverse bg-hero-grad pt-32 pb-10 sm:pt-40 sm:pb-12 lg:pt-44 lg:pb-20">
       {/* Depth, back to front: drifting accent blobs, then the grid, which
@@ -26,7 +59,7 @@ export function Hero({ stats, collections }: { stats: Stat[]; collections: Colle
       <div aria-hidden className="absolute inset-0 bg-grid-on-inverse mask-radial-fade" />
 
       <Container className="relative">
-        <HeroCarousel collections={collections} />
+        <HeroCarousel collections={collections} video={filmSlide(settings)} />
 
         {/* ---- Proof strip -------------------------------------------
             Static, below the rotating content.

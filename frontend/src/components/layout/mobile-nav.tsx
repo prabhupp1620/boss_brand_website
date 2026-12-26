@@ -1,27 +1,48 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ChevronDown, X } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  LogOut,
+  MapPin,
+  PackageSearch,
+  Search,
+  X,
+} from "lucide-react";
 import type { NavItem } from "@/data/navigation";
 import type { Company } from "@/data/company";
+import type { Account } from "@/lib/session";
+import { signOut } from "@/app/auth-actions";
 import { Container } from "@/components/ui/container";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AuthDialog, type AuthTab } from "@/components/auth/auth-dialog";
+import { PincodeCheck } from "./pincode-check";
 
 export function MobileNav({
   open,
   onClose,
   company,
   nav,
+  account,
+  onOpenSearch,
 }: {
   open: boolean;
   onClose: () => void;
   company: Company;
   nav: NavItem[];
+  account: Account | null;
+  onOpenSearch: () => void;
 }) {
+  /* The drawer carries its own dialog rather than sharing the header's: the
+     header's account menu is hidden below `md`, so there is nothing to open
+     from here. Only one can ever be on screen at a time. */
+  const [authTab, setAuthTab] = useState<AuthTab | null>(null);
+  const [signingOut, startSignOut] = useTransition();
   // Lock body scroll and wire up Escape while the drawer is open.
   useEffect(() => {
     if (!open) return;
@@ -70,6 +91,43 @@ export function MobileNav({
           </Container>
 
           <Container className="h-[calc(100dvh-4.5rem)] overflow-y-auto pb-12">
+            {/* Same three utilities as the desktop strip, which is hidden at
+                this width. */}
+            <div className="mb-6 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenSearch();
+                }}
+                className="flex items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface-raised px-4 py-3 text-[0.875rem] font-medium transition-colors hover:bg-surface"
+              >
+                <Search className="size-4" strokeWidth={1.9} />
+                Search
+              </button>
+              <Link
+                href="/track"
+                onClick={onClose}
+                className="flex items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface-raised px-4 py-3 text-[0.875rem] font-medium transition-colors hover:bg-surface"
+              >
+                <PackageSearch className="size-4" strokeWidth={1.9} />
+                Track order
+              </Link>
+            </div>
+
+            {/* The third utility. Inline rather than a popover: there is no
+                bar to anchor one to at this width. */}
+            <div className="mb-6 rounded-xl border border-line bg-surface p-4">
+              <p className="flex items-center gap-2 text-[0.875rem] font-medium">
+                <MapPin className="size-4" strokeWidth={1.9} />
+                Check delivery
+              </p>
+              <p className="mt-0.5 mb-3 text-[0.75rem] text-muted">
+                Transit time and COD for your PIN code.
+              </p>
+              <PincodeCheck />
+            </div>
+
             <nav className="divide-y divide-line border-y border-line">
               {nav.map((item, i) => (
                 <motion.div
@@ -123,14 +181,49 @@ export function MobileNav({
                 Get a quote
                 <ArrowRight className="size-4" strokeWidth={2.2} />
               </ButtonLink>
-              <ButtonLink
-                href="/account"
-                size="lg"
-                variant="secondary"
-                onClick={onClose}
-              >
-                Log in
-              </ButtonLink>
+              {account ? (
+                <>
+                  <ButtonLink
+                    href="/account"
+                    size="lg"
+                    variant="secondary"
+                    onClick={onClose}
+                  >
+                    My orders
+                  </ButtonLink>
+                  <Button
+                    size="lg"
+                    variant="ghost"
+                    disabled={signingOut}
+                    onClick={() =>
+                      startSignOut(async () => {
+                        await signOut();
+                        onClose();
+                      })
+                    }
+                  >
+                    <LogOut className="size-4" strokeWidth={2} />
+                    {signingOut ? "Signing out…" : `Sign out of ${account.email}`}
+                  </Button>
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    onClick={() => setAuthTab("signin")}
+                  >
+                    Sign in
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    onClick={() => setAuthTab("register")}
+                  >
+                    Register
+                  </Button>
+                </div>
+              )}
               <ButtonLink
                 href="/cart"
                 size="lg"
@@ -150,6 +243,13 @@ export function MobileNav({
                 {company.phone}
               </a>
             </p>
+
+            <AuthDialog
+              open={authTab !== null}
+              tab={authTab ?? "signin"}
+              onTabChange={setAuthTab}
+              onClose={() => setAuthTab(null)}
+            />
           </Container>
         </motion.div>
       )}

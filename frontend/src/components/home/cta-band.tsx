@@ -107,14 +107,16 @@ export function CtaBand({
                 <ButtonLink
                   /* ?intent= is what tells sales this was the call button
                      rather than a general enquiry; ContactForm passes it
-                     straight through to contact_requests.intent. */
+                     straight through to contact_requests.intent. It stays
+                     "factory-call" so the enquiries already logged under that
+                     value keep lining up with the ones this button sends. */
                   href="/contact?intent=factory-call"
                   size="lg"
                   variant="ghost"
                   className="border border-white/35 text-white hover:bg-white/15 hover:text-white"
                 >
                   <CalendarDays className="size-4" strokeWidth={1.9} />
-                  Book a factory call
+                  Schedule a call
                 </ButtonLink>
               </div>
 

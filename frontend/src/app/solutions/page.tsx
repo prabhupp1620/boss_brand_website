@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Package, Repeat, Ruler } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { getSolutions, type Solution } from "@/data/solutions";
-import { getContentBlocks, getPageSections } from "@/data/site";
+import { getContentBlocks, getFaqs, getPageSections, sectionOr } from "@/data/site";
 import { iconByName } from "@/lib/icons";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { SlideBackdrop, type PatternName } from "@/components/home/slide-backdro
 import { getCollections } from "@/data/products";
 import type { Collection } from "@/types";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { FaqJsonLd, FaqSection } from "@/components/ui/faq-section";
 
 export const metadata: Metadata = {
   title: "Solutions",
@@ -46,13 +47,16 @@ function cutoutFor(solution: Solution, collections: Collection[]) {
 }
 
 export default async function SolutionsPage() {
-  const [solutions, collections, programme, copy] = await Promise.all([
+  const [solutions, collections, programme, copy, faqs] = await Promise.all([
     getSolutions(),
     getCollections(),
     getContentBlocks("solutions.programme"),
     getPageSections("solutions."),
+  
+    getFaqs("solutions"),
   ]);
-  const hero = (await getPageSections("page.solutions."))["page.solutions.hero"];
+  /* Hidden in the CRM (or not migrated yet) → today's wording, never a crash. */
+  const hero = sectionOr((await getPageSections("page.solutions."))["page.solutions.hero"], { title: "Tell us the outcome.", highlight: "We'll build the programme.", description: "Most buyers arrive with a situation, not a SKU \u2014 forty new joiners, a showroom to put in uniform, a conference in three weeks. These are the six we run most." });
 
   return (
     <>
@@ -212,64 +216,73 @@ export default async function SolutionsPage() {
       </section>
 
       {/* ---- Why a programme ------------------------------------- */}
-      <section className="relative border-t border-line surface-inverse bg-hero-grad section-y">
-        {/* This band was a flat `bg-surface` between two light sections, so
-            the page read as one continuous slab. Inverting it breaks the
-            rhythm and gives the programme points somewhere to sit. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <SlideBackdrop
-            variant="lattice"
-            className="scroll-drift top-auto -right-[16%] -bottom-1/2 hidden aspect-square h-[150%] w-auto opacity-[0.22] lg:block"
-          />
-          <div className="absolute inset-0 bg-grid-on-inverse mask-radial-fade" />
-        </div>
-        <Container>
-          <SectionHeading
-            scroll
-            eyebrow={copy["solutions.programme"].eyebrow ?? undefined}
-            title={copy["solutions.programme"].title}
-            description={copy["solutions.programme"].description ?? undefined}
-          />
-
-          <StaggerIn step={80} className="mt-12 grid gap-4 lg:grid-cols-3">
-            {programme.map(({ icon, title, body }) => {
-              const Icon = iconByName(icon);
-              return (
-              <div key={title}>
-                <div className="card-surface h-full p-6">
-                  {Icon && (
-                    <span className="grid size-11 place-items-center rounded-md bg-accent/10 text-accent-text">
-                      <Icon className="size-5" strokeWidth={1.8} />
-                    </span>
-                  )}
-                  <p className="mt-5 text-[1.0625rem] font-semibold">{title}</p>
-                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
-                    {body}
-                  </p>
+      {/* Hidden in the CRM → this block is left out. */}
+      {copy["solutions.programme"] && (
+        <section className="relative border-t border-line surface-inverse bg-hero-grad section-y">
+          {/* This band was a flat `bg-surface` between two light sections, so
+              the page read as one continuous slab. Inverting it breaks the
+              rhythm and gives the programme points somewhere to sit. */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+            <SlideBackdrop
+              variant="lattice"
+              className="scroll-drift top-auto -right-[16%] -bottom-1/2 hidden aspect-square h-[150%] w-auto opacity-[0.22] lg:block"
+            />
+            <div className="absolute inset-0 bg-grid-on-inverse mask-radial-fade" />
+          </div>
+          <Container>
+            <SectionHeading
+              scroll
+              eyebrow={copy["solutions.programme"].eyebrow ?? undefined}
+              title={copy["solutions.programme"].title}
+              description={copy["solutions.programme"].description ?? undefined}
+            />
+  
+            <StaggerIn step={80} className="mt-12 grid gap-4 lg:grid-cols-3">
+              {programme.map(({ icon, title, body }) => {
+                const Icon = iconByName(icon);
+                return (
+                <div key={title}>
+                  <div className="card-surface h-full p-6">
+                    {Icon && (
+                      <span className="grid size-11 place-items-center rounded-md bg-accent/10 text-accent-text">
+                        <Icon className="size-5" strokeWidth={1.8} />
+                      </span>
+                    )}
+                    <p className="mt-5 text-[1.0625rem] font-semibold">{title}</p>
+                    <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
+                      {body}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              );
-            })}
-          </StaggerIn>
-        </Container>
-      </section>
+                );
+              })}
+            </StaggerIn>
+          </Container>
+        </section>
+      )}
 
-      <section className="bg-background section-y">
-        <Container>
-          <SectionHeading
-            scroll
-            eyebrow={copy["solutions.cta"].eyebrow ?? undefined}
-            title={copy["solutions.cta"].title}
-            description={copy["solutions.cta"].description ?? undefined}
-            action={
-              <ButtonLink href="/quote" size="lg">
-                Talk to Our Team
-                <ArrowRight className="size-4" strokeWidth={2.2} />
-              </ButtonLink>
-            }
-          />
-        </Container>
-      </section>
+      {/* Hidden in the CRM → this block is left out. */}
+      {copy["solutions.cta"] && (
+        <section className="bg-background section-y">
+          <Container>
+            <SectionHeading
+              scroll
+              eyebrow={copy["solutions.cta"].eyebrow ?? undefined}
+              title={copy["solutions.cta"].title}
+              description={copy["solutions.cta"].description ?? undefined}
+              action={
+                <ButtonLink href="/quote" size="lg">
+                  Talk to Our Team
+                  <ArrowRight className="size-4" strokeWidth={2.2} />
+                </ButtonLink>
+              }
+            />
+          </Container>
+        </section>
+      )}
+
+      <FaqJsonLd faqs={faqs} />
+      <FaqSection faqs={faqs} section={copy["solutions.faq"]} />
     </>
   );
 }

@@ -1,22 +1,44 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Loader2, PackageOpen } from "lucide-react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  PackageOpen,
+} from "lucide-react";
 import { submitQuote } from "@/app/actions";
 import { EMPTY_FORM_STATE } from "@/lib/form-state";
 import type { Company } from "@/data/company";
-import type { Product } from "@/types";
+import type { Collection, Product } from "@/types";
+import type { Account } from "@/lib/session";
 import { clearEnquiry, unitsIn, useEnquiry } from "@/lib/enquiry-store";
-import { formatNumber, todayInIndia } from "@/lib/utils";
-import { Attribution, Field, Honeypot, TextareaField } from "./field";
+import { cn, formatNumber, todayInIndia } from "@/lib/utils";
+import {
+  INDIAN_STATES,
+  LANGUAGES,
+  MIN_ORDER_UNITS,
+  PURPOSES,
+} from "@/lib/enquiry-options";
+import {
+  Attribution,
+  Field,
+  Honeypot,
+  SelectField,
+  TextareaField,
+} from "./field";
 
 export function QuoteForm({
   company,
   products,
   brandingLabels,
   brandingBySlug,
+  account,
+  collections,
 }: {
   company: Company;
   /** The catalogue, fetched server-side: the basket holds slugs only. */
@@ -30,7 +52,16 @@ export function QuoteForm({
    * because a mis-ticked method sends the wrong spec to the factory.
    */
   brandingBySlug: Record<string, string>;
+  /**
+   * The signed-in customer, if any. Their details prefill the contact block
+   * so a returning buyer doesn't retype what we already hold — which is what
+   * the account dialog promises when it asks them to register.
+   */
+  account: Account | null;
+  /** Product categories, from `collections` — the list of things we sell. */
+  collections: Collection[];
 }) {
+  const ids = useId();
   const productBySlug = (slug: string) => products.find((p) => p.slug === slug);
 
   const lines = useEnquiry();
@@ -42,6 +73,24 @@ export function QuoteForm({
 
   const [state, action, pending] = useActionState(submitQuote, EMPTY_FORM_STATE);
   const cleared = useRef(false);
+  const [quantity, setQuantity] = useState(state.values.quantity ?? "");
+  /* `state.values` is a new object every time the action returns, so an
+     identity check tells us a submit came back. Adjusting state during
+     render is React's documented answer to "reset state when a prop
+     changes"; an effect would lag a frame AND trip set-state-in-effect.
+     Without this the quantity is the one field a rejected submit wipes,
+     because it is the only controlled input on the form. */
+  const [seenValues, setSeenValues] = useState(state.values);
+  if (seenValues !== state.values) {
+    setSeenValues(state.values);
+    setQuantity(state.values.quantity ?? "");
+  }
+
+  /* A rejected submit echoes what was typed, and that always wins — an empty
+     string the buyer deliberately cleared must not be refilled from their
+     profile on the next render. The account is only the first-load default. */
+  const prefill = (field: string, fallback?: string | null) =>
+    state.values[field] ?? fallback ?? undefined;
 
   // Empty the basket once, after a successful send. Guarded by a ref because
   // the effect re-runs on every render while the success screen is mounted.
@@ -60,6 +109,8 @@ export function QuoteForm({
   });
 
   const totalUnits = resolved.reduce((s, r) => s + r.units, 0);
+  const belowMoq = quantity !== "" && Number(quantity) > 0
+    && Number(quantity) < MIN_ORDER_UNITS;
 
   if (state.ok) {
     return (
@@ -139,7 +190,7 @@ export function QuoteForm({
                       {product.name}
                     </span>
                     <span className="text-[0.75rem] text-muted">
-                      {line.colourName} · {formatNumber(units)} units
+                      {line.colourName ? `${line.colourName} · ` : ""}{`${formatNumber(units)} units`}
                     </span>
                   </span>
                   <span className="tabular shrink-0 font-mono text-[0.8125rem] text-muted">
@@ -165,14 +216,14 @@ export function QuoteForm({
           name="name"
           required
           error={state.errors.name}
-          defaultValue={state.values.name}
+          defaultValue={prefill("name", account?.name)}
         />
         <Field
           label="Company"
           name="company"
           required
           error={state.errors.company}
-          defaultValue={state.values.company}
+          defaultValue={prefill("company", account?.company)}
         />
         <Field
           label="Work email"
@@ -180,7 +231,7 @@ export function QuoteForm({
           type="email"
           required
           error={state.errors.email}
-          defaultValue={state.values.email}
+          defaultValue={prefill("email", account?.email)}
         />
         <Field
           label="Phone / WhatsApp"
@@ -188,16 +239,113 @@ export function QuoteForm({
           type="tel"
           required
           error={state.errors.phone}
-          defaultValue={state.values.phone}
+          defaultValue={prefill("phone", account?.phone)}
+        />
+      </div>
+
+      {/* ---- What you need -------------------------------------------
+          Sales were reading all of this out of the notes field, which meant
+          it could not be filtered or routed. Each answer is its own column
+          on the enquiry now. */}
+      <div className="mt-7 grid gap-5 sm:grid-cols-2">
+        <SelectField
+          label="Product category"
+          name="productCategory"
+          className="sm:col-span-2"
+          options={collections.map((c) => c.name)}
+          placeholder="Select a category"
+          hint="Not sure? Pick the closest — we'll steer you."
+          error={state.errors.productCategory}
+          defaultValue={state.values.productCategory}
+        />
+
+        <SelectField
+          label="State"
+          name="state"
+          required
+          options={[...INDIAN_STATES]}
+          placeholder="Select a state"
+          error={state.errors.state}
+          defaultValue={state.values.state}
         />
         <Field
-          label="Delivery location"
-          name="destination"
+          label="City"
+          name="city"
           required
-          hint="City and country"
-          error={state.errors.destination}
-          defaultValue={state.values.destination}
+          placeholder="Bengaluru"
+          error={state.errors.city}
+          defaultValue={state.values.city}
         />
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-qty`} className="text-[0.8125rem] font-medium">
+            Quantity<span className="ml-0.5 text-accent-text">*</span>
+          </label>
+          <input
+            id={`${ids}-qty`}
+            name="quantity"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            required
+            placeholder={String(MIN_ORDER_UNITS)}
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            aria-invalid={Boolean(state.errors.quantity)}
+            className={cn(
+              "w-full rounded-xl border bg-surface-raised px-4 py-3 text-[0.9375rem] transition-colors placeholder:text-muted/60 focus:ring-2 focus:ring-accent/25 focus:outline-none",
+              state.errors.quantity ? "border-red-500/60" : "border-line-strong",
+            )}
+          />
+          {/* Under the minimum is a warning, not a block. A buyer who needs
+              60 is a conversation worth having, and a form that refuses them
+              either loses the lead or teaches them to type 100 and sort it
+              out on the phone. Sales sees the real number either way. */}
+          {/* One message, in priority order: a hard error beats the soft
+              under-minimum warning, which beats the resting hint. Showing
+              "Quantity is required" and "our minimum is 100" together just
+              asks the buyer to work out which one to act on.
+
+              The whole sentence is one template literal rather than JSX
+              text around `{MIN_ORDER_UNITS}`. This toolchain drops the
+              space wherever an expression meets a word across a line
+              break — the first attempt rendered "100units", and moving the
+              number into its own literal just moved the problem to
+              "units.Send". collections/page.tsx works around the same
+              thing with an explicit `{" "}`. One literal has no seam to
+              lose. */}
+          {state.errors.quantity ? (
+            <p
+              role="alert"
+              className="flex items-start gap-1.5 text-[0.75rem] text-red-600 dark:text-red-400"
+            >
+              <AlertCircle className="mt-0.5 size-3 shrink-0" strokeWidth={2.2} />
+              <span>{state.errors.quantity}</span>
+            </p>
+          ) : belowMoq ? (
+            <p className="flex items-start gap-1.5 text-[0.75rem] leading-relaxed text-amber-600 dark:text-amber-400">
+              <AlertTriangle className="mt-0.5 size-3 shrink-0" strokeWidth={2.2} />
+              <span>
+                {`Our minimum is ${MIN_ORDER_UNITS} units. Send it anyway and we'll tell you what we can do.`}
+              </span>
+            </p>
+          ) : (
+            <p className="text-[0.75rem] text-muted">
+              {`Minimum order ${MIN_ORDER_UNITS} units`}
+            </p>
+          )}
+        </div>
+
+        <SelectField
+          label="Purpose"
+          name="purpose"
+          required
+          options={[...PURPOSES]}
+          placeholder="What is it for?"
+          error={state.errors.purpose}
+          defaultValue={state.values.purpose}
+        />
+
         <Field
           label="Required by"
           name="deadline"
@@ -209,6 +357,15 @@ export function QuoteForm({
           hint="Optional — helps us pick the right factory"
           error={state.errors.deadline}
           defaultValue={state.values.deadline}
+        />
+        <SelectField
+          label="Preferred language"
+          name="language"
+          options={[...LANGUAGES]}
+          placeholder="Select a language"
+          hint="Which language should we call or write in?"
+          error={state.errors.language}
+          defaultValue={state.values.language}
         />
       </div>
 
@@ -241,10 +398,10 @@ export function QuoteForm({
       </fieldset>
 
       <TextareaField
-        label="Notes"
+        label="Additional details"
         name="notes"
         className="mt-7"
-        hint="Tech pack link, artwork, Pantone references, packing needs."
+        hint="Fabric, sizes, colours, logo placement, packing — plus any tech pack or artwork link."
         error={state.errors.notes}
         defaultValue={state.values.notes}
       />

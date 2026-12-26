@@ -30,16 +30,54 @@ const RAMP = [
   "var(--p-gold-400)",
 ];
 
-/** Axis ticks in days. */
-const TICKS = [0, 7, 14, 21, 28, 37];
+/**
+ * The tint for step `i` of `count`, spread across the whole ramp.
+ *
+ * Indexing RAMP directly only works while the schedule has exactly as many
+ * steps as the ramp has stops. Shorten the schedule and the darkest tint
+ * drops off the end, so the final bar — dispatch, the one the eye should
+ * land on — comes out lighter than the bulk run before it.
+ */
+function tint(i: number, count: number) {
+  if (count <= 1) return RAMP[RAMP.length - 1];
+  return RAMP[Math.round((i / (count - 1)) * (RAMP.length - 1))];
+}
+
+/**
+ * Day labels under the bar.
+ *
+ * The span comes from the API, so a hard-coded tick list draws labels past
+ * the end of the bar the moment the lead time changes. Pick a round interval
+ * that lands four or five gridlines across whatever the schedule turns out
+ * to be, and always label the final day.
+ */
+function ticksFor(total: number) {
+  if (total <= 0) return [0];
+  const step = [1, 2, 5, 7, 10, 14, 21, 28].find((s) => total / s <= 5) ?? 30;
+  const ticks: number[] = [];
+  for (let d = 0; d < total; d += step) ticks.push(d);
+  // The last interval is rarely a whole one; drop its gridline when it would
+  // sit on top of the end label.
+  if (ticks.length > 1 && total - ticks[ticks.length - 1] < step / 2) ticks.pop();
+  return [...ticks, total];
+}
+
+/** Tailwind needs whole class names, so the column count is a lookup. */
+const STEP_COLUMNS: Record<number, string> = {
+  1: "lg:grid-cols-1",
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+};
 
 /**
  * Production schedule.
  *
- * The claim is a timeline ("Brief on Monday. Sampled by Friday."), so the
+ * The claim is a timeline ("Brief on Monday. Sampled by Wednesday."), so the
  * steps are drawn on a shared day axis as a Gantt-style bar — the widths are
- * the real durations, so Bulk Production visibly dominates and Brief & Quote
- * is the sliver it actually is. Four equal columns hid exactly that.
+ * the real durations, so Bulk Production visibly dominates and Brief & Sample
+ * is the sliver it actually is. Equal columns hid exactly that.
  */
 export function Process({
   steps,
@@ -49,6 +87,7 @@ export function Process({
   section: PageSection;
 }) {
   const TOTAL_DAYS = totalDays(steps);
+  const TICKS = ticksFor(TOTAL_DAYS);
   const [active, setActive] = useState<string>(steps[0]?.id ?? "");
   const step = steps.find((s) => s.id === active) ?? steps[0];
   const { ref: barsRef, shown: barsShown } = useRevealed<HTMLDivElement>();
@@ -140,7 +179,7 @@ export function Process({
                     onClick={() => setActive(s.id)}
                     aria-pressed={active === s.id}
                     aria-label={`${s.title}: day ${s.startDay} to ${s.endDay}`}
-                    style={{ width: `${width}%`, backgroundColor: RAMP[i] }}
+                    style={{ width: `${width}%`, backgroundColor: tint(i, steps.length) }}
                     className={cn(
                       "relative grid shrink-0 place-items-center overflow-hidden rounded-lg transition-all duration-400 ease-[var(--ease-out-expo)]",
                       dim
@@ -159,7 +198,12 @@ export function Process({
             </div>
 
             {/* ---- Steps -------------------------------------------- */}
-            <ol className="mt-4 grid gap-3 sm:mt-5 lg:grid-cols-4">
+            <ol
+              className={cn(
+                "mt-4 grid gap-3 sm:mt-5",
+                STEP_COLUMNS[steps.length] ?? "lg:grid-cols-4",
+              )}
+            >
               {steps.map((s, i) => {
                 const selected = active === s.id;
                 return (
@@ -182,7 +226,7 @@ export function Process({
                           <span
                             aria-hidden
                             className="size-2.5 rounded-full"
-                            style={{ backgroundColor: RAMP[i] }}
+                            style={{ backgroundColor: tint(i, steps.length) }}
                           />
                           <span className="font-mono text-[0.6875rem] text-muted">
                             {s.id}

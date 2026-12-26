@@ -116,11 +116,18 @@ export function EnquiryBasket({ products }: { products: Product[] }) {
                       {product.name}
                     </Link>
                     <p className="mt-1 flex items-center gap-2 text-[0.8125rem] text-muted">
-                      <span
-                        className="size-3 rounded-full border border-line-strong"
-                        style={{ backgroundColor: line.colourHex }}
-                      />
-                      {line.colourName}
+                      {/* No swatch and no name for a product with no
+                          colourways - an empty circle beside a blank reads
+                          as a loading state, not as "this has no colour". */}
+                      {line.colourName && (
+                        <>
+                          <span
+                            className="size-3 rounded-full border border-line-strong"
+                            style={{ backgroundColor: line.colourHex }}
+                          />
+                          {line.colourName}
+                        </>
+                      )}
                       {product.gsm && <span>· {product.gsm}</span>}
                     </p>
                   </div>
@@ -128,7 +135,7 @@ export function EnquiryBasket({ products }: { products: Product[] }) {
                   <button
                     type="button"
                     onClick={() => removeLine(line.id)}
-                    aria-label={`Remove ${product.name} (${line.colourName})`}
+                    aria-label={`Remove ${product.name}${line.colourName ? ` (${line.colourName})` : ""}`}
                     className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
                   >
                     <Trash2 className="size-4" strokeWidth={1.9} />
@@ -137,7 +144,9 @@ export function EnquiryBasket({ products }: { products: Product[] }) {
 
                 {/* Editable size run */}
                 <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
-                  {product.sizes.map((size) => (
+                  {/* Sizeless products (gift sets, free-size caps) are added under
+                      a single "One size" key - see quickAdd in product-card. */}
+                  {(product.sizes.length > 0 ? product.sizes : ["One size"]).map((size) => (
                     <label
                       key={size}
                       className={cn(
@@ -157,7 +166,7 @@ export function EnquiryBasket({ products }: { products: Product[] }) {
                         inputMode="numeric"
                         value={line.quantities[size] ?? ""}
                         placeholder="0"
-                        aria-label={`${product.name} ${line.colourName}, size ${size}`}
+                        aria-label={`${product.name}${line.colourName ? ` ${line.colourName}` : ""}, size ${size}`}
                         onChange={(e) =>
                           setLineQuantity(line.id, size, Number(e.target.value))
                         }

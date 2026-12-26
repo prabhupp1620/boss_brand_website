@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { EnquiryBasket } from "@/components/product/enquiry-basket";
 import { getProducts } from "@/data/products";
+import { getPageCopy, sectionOr } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Your Enquiry",
@@ -14,7 +15,15 @@ export const metadata: Metadata = {
 
 export default async function CartPage() {
   // The basket stores slugs; resolve them against the live catalogue.
-  const products = await getProducts();
+  const [products, copy] = await Promise.all([
+    getProducts(),
+    getPageCopy("cart"),
+  ]);
+  const hero = sectionOr(copy["page.cart.hero"], {
+    title: "Your enquiry",
+    description:
+      "Adjust the size run on any line — volume pricing recalculates per product, not across the basket.",
+  });
 
   return (
     <>
@@ -38,11 +47,20 @@ export default async function CartPage() {
             </ol>
           </nav>
 
-          <h1 className="text-display-md">Your enquiry</h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">
-            Adjust the size run on any line — volume pricing recalculates per
-            product, not across the basket.
-          </p>
+          <h1 className="text-display-md">
+            {hero.title}
+            {hero.highlight && (
+              <>
+                {" "}
+                <span className="text-accent-text">{hero.highlight}</span>
+              </>
+            )}
+          </h1>
+          {hero.description && (
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">
+              {hero.description}
+            </p>
+          )}
         </Container>
       </section>
 

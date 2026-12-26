@@ -40,6 +40,16 @@ export interface SiteSettings {
   ogDescription: string | null;
   twitterTitle: string | null;
   twitterDescription: string | null;
+  /** True while /about still carries its drafting scaffold. */
+  aboutIsDraft?: boolean;
+  /* The film that leads the banner carousel. A blank URL is not an error:
+     the carousel simply starts on the first collection instead. */
+  heroSlideVideoUrl?: string | null;
+  heroSlideVideoPoster?: string | null;
+  heroSlideVideoTitle?: string | null;
+  heroSlideVideoBlurb?: string | null;
+  heroSlideVideoLabel?: string | null;
+  heroSlideVideoHref?: string | null;
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

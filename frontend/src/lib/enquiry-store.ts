@@ -21,8 +21,10 @@ export interface EnquiryLine {
   /** `${productSlug}::${colourName}` — same product in two colours = two lines. */
   id: string;
   productSlug: string;
-  colourName: string;
-  colourHex: string;
+  /* Optional, as on the API's BasketLine: a gift set has no colourway, and
+     forcing a placeholder here would put a made-up colour on the quote. */
+  colourName?: string;
+  colourHex?: string;
   /** size -> units */
   quantities: Record<string, number>;
 }
@@ -80,15 +82,19 @@ function getServerSnapshot() {
 
 /* ------------------------------------------------------------- mutations */
 
-export function lineId(productSlug: string, colourName: string) {
-  return `${productSlug}::${colourName}`;
+export function lineId(productSlug: string, colourName?: string) {
+  /* `?? ""` rather than letting the template stringify undefined: the id is
+     persisted to localStorage, and a baskets full of "slug::undefined" keys
+     is the kind of thing that survives for months. Empty is still unique per
+     product, which is all a colourless line needs. */
+  return `${productSlug}::${colourName ?? ""}`;
 }
 
 /** Adds a line, or merges quantities into the matching product+colour line. */
 export function addToEnquiry(input: {
   productSlug: string;
-  colourName: string;
-  colourHex: string;
+  colourName?: string;
+  colourHex?: string;
   quantities: Record<string, number>;
 }) {
   const id = lineId(input.productSlug, input.colourName);

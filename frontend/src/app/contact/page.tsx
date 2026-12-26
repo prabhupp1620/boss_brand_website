@@ -7,6 +7,8 @@ import { apiGet } from "@/lib/api";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { ContactForm } from "@/components/forms/contact-form";
+import { FaqJsonLd, FaqSection } from "@/components/ui/faq-section";
+import { fillTokens, getFaqs, getPageCopy, sectionOr } from "@/data/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany();
@@ -53,12 +55,23 @@ function localBusinessJsonLd(company: Company) {
 }
 
 export default async function ContactPage() {
-  const [company, meta] = await Promise.all([
+  const [company, meta, faqs, copy] = await Promise.all([
     getCompany(),
     // The topic dropdown must offer exactly what the API can resolve.
     apiGet<{ contactTopics: string[] }>("/meta"),
+    getFaqs("contact"),
+    getPageCopy("contact"),
   ]);
   const jsonLd = localBusinessJsonLd(company);
+  // {city} in the standfirst is the company's city from site settings.
+  const hero = sectionOr(copy["page.contact.hero"], {
+    title: "Let's build your brand",
+    highlight: "like a boss.",
+    description:
+      "Bulk orders, corporate gifting, custom uniforms and branding — talk to the team in {city}.",
+  });
+  const direct = sectionOr(copy["contact.direct"], { title: "Reach us directly" });
+  const standfirst = fillTokens(hero.description, { city: company.city });
 
   return (
     <>
@@ -89,17 +102,22 @@ export default async function ContactPage() {
             </nav>
 
             <h1 className="text-display-md">
-              Let&apos;s build your brand
-              <br />
-              <span className="bg-gradient-to-r from-gold-600 via-gold-500 to-gold-400 bg-clip-text text-transparent">
-                like a boss.
-              </span>
+              {hero.title}
+              {hero.highlight && (
+                <>
+                  <br />
+                  <span className="bg-gradient-to-r from-gold-600 via-gold-500 to-gold-400 bg-clip-text text-transparent">
+                    {hero.highlight}
+                  </span>
+                </>
+              )}
             </h1>
 
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-              Bulk orders, corporate gifting, custom uniforms and branding —
-              talk to the team in {company.city}.
-            </p>
+            {standfirst && (
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+                {standfirst}
+              </p>
+            )}
           </Reveal>
         </Container>
       </section>
@@ -128,7 +146,7 @@ export default async function ContactPage() {
             {/* Direct channels — many B2B buyers skip the form entirely */}
             <Reveal delay={0.1} className="lg:pt-1">
               <div className="rounded-3xl border border-line bg-surface-raised p-6">
-                <h2 className="text-lg">Reach us directly</h2>
+                <h2 className="text-lg">{direct.title}</h2>
 
                 <ul className="mt-5 space-y-5">
                   <li className="flex gap-3.5">
@@ -252,6 +270,9 @@ export default async function ContactPage() {
           </div>
         </Container>
       </section>
+
+      <FaqJsonLd faqs={faqs} />
+      <FaqSection faqs={faqs} section={copy["contact.faq"]} />
     </>
   );
 }
