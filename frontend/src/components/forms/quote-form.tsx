@@ -16,7 +16,7 @@ import { EMPTY_FORM_STATE } from "@/lib/form-state";
 import type { Company } from "@/data/company";
 import type { Collection, Product } from "@/types";
 import type { Account } from "@/lib/session";
-import { clearEnquiry, unitsIn, useEnquiry } from "@/lib/enquiry-store";
+import { clearEnquiry, designTokens, unitsIn, useEnquiry } from "@/lib/enquiry-store";
 import { cn, formatNumber, todayInIndia } from "@/lib/utils";
 import {
   INDIAN_STATES,
@@ -155,6 +155,9 @@ export function QuoteForm({
       {/* The basket travels with the submission. Server-side it's treated as
           untrusted input and re-parsed defensively. */}
       <input type="hidden" name="basket" value={JSON.stringify(lines)} />
+      {/* Designs saved from the /customization studio; the API links them to
+          this quote so the artwork shows on the lead in the CRM. */}
+      <input type="hidden" name="designTokens" value={JSON.stringify(designTokens(lines))} />
 
       {/* ---- What we're quoting -------------------------------------- */}
       <section className="rounded-2xl border border-line bg-surface p-5">
@@ -192,6 +195,24 @@ export function QuoteForm({
                     <span className="text-[0.75rem] text-muted">
                       {line.colourName ? `${line.colourName} · ` : ""}{`${formatNumber(units)} units`}
                     </span>
+                    {line.designs && line.designs.length > 0 && (
+                      <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        {line.designs.flatMap((d) =>
+                          [d.frontUrl, d.backUrl].filter(Boolean).map((src) => (
+                            /* eslint-disable-next-line @next/next/no-img-element -- bucket URL, small thumb */
+                            <img
+                              key={src as string}
+                              src={src as string}
+                              alt="Your design"
+                              className="size-10 rounded-md border border-line object-cover"
+                            />
+                          )),
+                        )}
+                        <span className="text-[0.6875rem] text-signal-600 dark:text-signal-400">
+                          Design attached
+                        </span>
+                      </span>
+                    )}
                   </span>
                   <span className="tabular shrink-0 font-mono text-[0.8125rem] text-muted">
                     {formatNumber(units)} u

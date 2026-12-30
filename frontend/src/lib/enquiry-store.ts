@@ -27,7 +27,19 @@ export interface EnquiryLine {
   colourHex?: string;
   /** size -> units */
   quantities: Record<string, number>;
+  /** Designs from the /customization studio, saved on the API; the tokens go
+      with the quote so the sales team sees the artwork on the lead. */
+  designs?: EnquiryDesign[];
 }
+
+export interface EnquiryDesign {
+  token: string;
+  frontUrl: string;
+  backUrl?: string | null;
+}
+
+/** The API links at most this many designs to one quote. */
+export const MAX_DESIGNS = 10;
 
 /* `state` must be a stable reference between mutations: getSnapshot returning
    a fresh array every call makes React re-render forever. */
@@ -96,8 +108,10 @@ export function addToEnquiry(input: {
   colourName?: string;
   colourHex?: string;
   quantities: Record<string, number>;
+  design?: EnquiryDesign;
 }) {
-  const id = lineId(input.productSlug, input.colourName);
+  const { design, ...line } = input;
+  const id = lineId(line.productSlug, line.colourName);
   const clean = Object.fromEntries(
     Object.entries(input.quantities).filter(([, n]) => n > 0),
   );
@@ -109,11 +123,21 @@ export function addToEnquiry(input: {
     for (const [size, n] of Object.entries(clean)) {
       merged[size] = (merged[size] ?? 0) + n;
     }
-    commit(state.map((l) => (l.id === id ? { ...l, quantities: merged } : l)));
+    const designs = design
+      ? [...(existing.designs ?? []), design].slice(-MAX_DESIGNS)
+      : existing.designs;
+    commit(
+      state.map((l) =>
+        l.id === id ? { ...l, quantities: merged, ...(designs ? { designs } : {}) } : l,
+      ),
+    );
     return;
   }
 
-  commit([...state, { id, ...input, quantities: clean }]);
+  commit([
+    ...state,
+    { id, ...line, quantities: clean, ...(design ? { designs: [design] } : {}) },
+  ]);
 }
 
 export function setLineQuantity(id: string, size: string, units: number) {
@@ -138,6 +162,14 @@ export function clearEnquiry() {
 
 export function useEnquiry() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+/** Every design token in the basket, newest last, capped at what the API takes. */
+export function designTokens(lines: EnquiryLine[]) {
+  return lines
+    .flatMap((l) => l.designs ?? [])
+    .map((d) => d.token)
+    .slice(-MAX_DESIGNS);
 }
 
 export function unitsIn(line: EnquiryLine) {

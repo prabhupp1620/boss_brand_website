@@ -18,7 +18,7 @@ import type { Account } from "@/lib/session";
 import { signOut } from "@/app/auth-actions";
 import { Container } from "@/components/ui/container";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Logo } from "@/components/ui/logo";
+import { Logo, type Brand } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AuthDialog, type AuthTab } from "@/components/auth/auth-dialog";
 import { PincodeCheck } from "./pincode-check";
@@ -30,7 +30,9 @@ export function MobileNav({
   nav,
   account,
   onOpenSearch,
+  brand,
 }: {
+  brand?: Brand;
   open: boolean;
   onClose: () => void;
   company: Company;
@@ -75,7 +77,7 @@ export function MobileNav({
           aria-label="Site menu"
         >
           <Container className="flex h-[4.5rem] items-center justify-between">
-            <Logo />
+            <Logo brand={brand} />
             <div className="flex items-center gap-2">
               {/* The header hides this below 400px, so the drawer carries it. */}
               <ThemeToggle />

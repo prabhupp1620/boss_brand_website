@@ -5,6 +5,7 @@ import { StaggerIn } from "@/components/ui/stagger-in";
 import { iconByName } from "@/lib/icons";
 import type { ContentBlock, PageSection } from "@/data/site";
 import { SlideBackdrop } from "./slide-backdrop";
+import { TileBackdrop } from "@/components/ui/tile-backdrop";
 
 /**
  * The problem half of the problem/answer pair.
@@ -57,7 +58,8 @@ export function WhyFail({
             const Icon = iconByName(block.icon);
             return (
               <li key={block.title}>
-                <div className="flex h-full gap-4 rounded-2xl border border-line bg-surface-raised/70 p-5">
+                <div className="group/tile relative flex h-full gap-4 overflow-hidden rounded-2xl border border-line bg-surface-raised/70 p-5">
+                  <TileBackdrop image={block.imageUrl} icon={Icon} tone="muted" />
                   <span className="relative grid size-10 shrink-0 place-items-center rounded-lg bg-foreground/[0.05] text-muted">
                     {Icon ? (
                       <Icon className="size-[1.15rem]" strokeWidth={1.8} />
@@ -72,7 +74,7 @@ export function WhyFail({
                     </span>
                   </span>
 
-                  <div className="min-w-0">
+                  <div className="relative min-w-0">
                     <p className="text-[0.9375rem] leading-snug font-semibold">
                       {block.title}
                     </p>

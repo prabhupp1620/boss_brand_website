@@ -16,6 +16,9 @@ const BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ??
   "http://127.0.0.1:8000/api/v1";
 
+/** For route handlers that forward a request body as-is (multipart uploads). */
+export const API_BASE_URL = BASE_URL;
+
 /** Seconds before a cached response is refetched. Content changes rarely. */
 const DEFAULT_REVALIDATE = 60;
 

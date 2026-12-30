@@ -2,6 +2,7 @@ import { Container } from "@/components/ui/container";
 import { iconByName } from "@/lib/icons";
 import type { ContentBlock } from "@/data/site";
 import { StaggerIn } from "@/components/ui/stagger-in";
+import { TileBackdrop } from "@/components/ui/tile-backdrop";
 
 /**
  * Trust strip, per spec §11.
@@ -41,7 +42,8 @@ export function TrustStrip({ pillars }: { pillars: ContentBlock[] }) {
                 running the same three effects, which read as one component
                 repeated rather than three.
               */}
-              <div className="group/pill relative h-full overflow-hidden rounded-xl border border-line bg-surface-raised p-4 transition-colors duration-500 ease-[var(--ease-out-expo)] hover:border-accent/45">
+              <div className="group/pill group/tile relative h-full overflow-hidden rounded-xl border border-line bg-surface-raised p-4 transition-colors duration-500 ease-[var(--ease-out-expo)] hover:border-accent/45">
+                <TileBackdrop image={pillar.imageUrl} icon={Icon} size="sm" />
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-accent/[0.07] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover/pill:scale-y-100"

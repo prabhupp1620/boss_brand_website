@@ -35,6 +35,8 @@ export interface ContentBlock {
   icon: string | null;
   title: string | null;
   body: string | null;
+  /** Tile background uploaded in the CRM; absent/null = icon backdrop. */
+  imageUrl?: string | null;
 }
 
 export interface Faq {

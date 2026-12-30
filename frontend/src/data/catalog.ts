@@ -40,6 +40,12 @@ export interface SiteSettings {
   ogDescription: string | null;
   twitterTitle: string | null;
   twitterDescription: string | null;
+  /* Logo & favicon from the CRM. Blank = the built-in artwork. Optional
+     because an API older than this field simply doesn't send them. */
+  brandLogoUrl?: string | null;
+  brandLogoDarkUrl?: string | null;
+  brandShowWordmark?: boolean;
+  brandFaviconUrl?: string | null;
   /** True while /about still carries its drafting scaffold. */
   aboutIsDraft?: boolean;
   /* The film that leads the banner carousel. A blank URL is not an error:

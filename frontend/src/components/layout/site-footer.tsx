@@ -3,7 +3,8 @@ import { ArrowRight, Mail } from "lucide-react";
 import { getNavigation } from "@/data/navigation";
 import { getCompany, type Company } from "@/data/company";
 import { Container } from "@/components/ui/container";
-import { Logo } from "@/components/ui/logo";
+import { Logo, brandFrom } from "@/components/ui/logo";
+import { getSiteSettings } from "@/data/catalog";
 import { Button } from "@/components/ui/button";
 import { SlideBackdrop } from "@/components/home/slide-backdrop";
 
@@ -150,7 +151,7 @@ function RateCardSignup() {
 }
 
 export async function SiteFooter() {
-  const [company, navigation] = await Promise.all([getCompany(), getNavigation()]);
+  const [company, navigation, settings] = await Promise.all([getCompany(), getNavigation(), getSiteSettings()]);
   const SOCIALS = socialsFor(company);
   const footerNav = navigation.footer;
 
@@ -187,7 +188,7 @@ export async function SiteFooter() {
           <div className="scroll-in-left lg:col-span-1">
             {/* Full lockup — the footer has room for the tagline rule that
                 the header omits. */}
-            <Logo tagline className="[&_img]:h-11" />
+            <Logo tagline brand={brandFrom(settings)} className="[&_img]:h-11" />
             <p className="mt-4 max-w-[15rem] text-sm leading-relaxed text-muted">
               {company.descriptor}. Bulk orders, corporate gifting, custom
               uniforms and branding — shipped from {company.city}.

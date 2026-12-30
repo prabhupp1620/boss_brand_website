@@ -8,6 +8,7 @@ import { getSiteSettings } from "@/data/catalog";
 import { getSession } from "@/lib/session";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WhatsappFloat } from "@/components/layout/whatsapp-float";
+import { brandFrom } from "@/components/ui/logo";
 import "./globals.css";
 
 /* Variable fonts only — one file each, no weight-by-weight requests. */
@@ -55,6 +56,29 @@ export async function generateMetadata(): Promise<Metadata> {
     description: settings.twitterDescription ?? undefined,
   },
   robots: { index: true, follow: true },
+  icons: iconsFor(settings.brandFaviconUrl),
+  };
+}
+
+/* The favicon set in the CRM, or the built-in set. These live in /public,
+   not as app/icon.png etc.: Next lets file-based icons override this field,
+   so a CRM favicon would never have shown while those files existed. */
+function iconsFor(custom: string | null | undefined): Metadata["icons"] {
+  if (!custom) {
+    return {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/brand/icon.png", type: "image/png", sizes: "64x64" },
+      ],
+      apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
+    };
+  }
+  const isIco = /\.ico(\?|$)/i.test(custom);
+  return {
+    icon: [{ url: custom, type: isIco ? "image/x-icon" : "image/png" }],
+    shortcut: custom,
+    /* iOS home screens need a PNG; an .ico falls back to the built-in one. */
+    apple: isIco ? { url: "/brand/apple-icon.png", sizes: "180x180" } : { url: custom },
   };
 }
 
@@ -73,11 +97,13 @@ export default async function RootLayout({
   // signed in. `getSession` reads an httpOnly cookie, which opts the layout
   // into dynamic rendering — unavoidable for a header that greets you by
   // name, and the page bodies keep their own caching.
-  const [company, navigation, account] = await Promise.all([
+  const [company, navigation, account, settings] = await Promise.all([
     getCompany(),
     getNavigation(),
     getSession(),
+    getSiteSettings(),
   ]);
+  const brand = brandFrom(settings);
 
   return (
     <html
@@ -98,7 +124,7 @@ export default async function RootLayout({
         <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col">
-        <SiteHeader company={company} nav={navigation.primary} account={account} />
+        <SiteHeader company={company} nav={navigation.primary} account={account} brand={brand} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
         {/* Outside <main> so it is not announced as page content, and last in

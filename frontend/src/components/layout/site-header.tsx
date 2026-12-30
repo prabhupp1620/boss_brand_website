@@ -19,7 +19,7 @@ import type { Account } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
-import { Logo } from "@/components/ui/logo";
+import { Logo, type Brand } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 /* ⚠️ Dev tool — remove this import and <PaletteMenu /> once a design is chosen. */
 import { PaletteMenu } from "@/components/dev/palette-menu";
@@ -38,11 +38,14 @@ export function SiteHeader({
   company,
   nav,
   account,
+  brand,
 }: {
   company: Company;
   nav: NavItem[];
   /** Resolved on the server; `null` when nobody is signed in. */
   account: Account | null;
+  /** Logo set in the CRM; built-in artwork when absent. */
+  brand?: Brand;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [openPanel, setOpenPanel] = useState<string | null>(null);
@@ -128,7 +131,7 @@ export function SiteHeader({
             scrolled ? "h-16" : "h-[4.5rem]",
           )}
         >
-          <Logo />
+          <Logo brand={brand} />
 
           {/* Desktop nav */}
           <nav className="ml-4 hidden items-center gap-1 lg:flex">
@@ -267,6 +270,7 @@ export function SiteHeader({
       </div>
 
       <MobileNav
+        brand={brand}
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         company={company}

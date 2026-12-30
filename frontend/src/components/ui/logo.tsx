@@ -21,34 +21,89 @@ import { cn } from "@/lib/utils";
  * It also means the wordmark stays crisp at any size and in print, where an
  * 800px raster would not.
  */
+/**
+ * Logo artwork set in the CRM (Website content → Logo & favicon). Every field
+ * is optional: with nothing set the lockup is the built-in shield + wordmark.
+ */
+export type Brand = {
+  logoUrl?: string | null;
+  /** For dark grounds: the navy hero, the footer, dark theme. */
+  logoDarkUrl?: string | null;
+  /** The BOSS/BRAND text beside the mark. */
+  showWordmark?: boolean;
+};
+
+export function brandFrom(settings: {
+  brandLogoUrl?: string | null;
+  brandLogoDarkUrl?: string | null;
+  brandShowWordmark?: boolean;
+}): Brand {
+  return {
+    logoUrl: settings.brandLogoUrl ?? null,
+    logoDarkUrl: settings.brandLogoDarkUrl ?? null,
+    showWordmark: settings.brandShowWordmark ?? true,
+  };
+}
+
 export function Logo({
   className,
   variant = "lockup",
   tagline = false,
+  brand,
 }: {
   className?: string;
   /** `lockup` = shield + wordmark. `mark` = the shield alone. */
   variant?: "lockup" | "mark";
   /** Show the "Build your brand like a boss" rule. Footer sizes only. */
   tagline?: boolean;
+  brand?: Brand;
 }) {
+  const custom = brand?.logoUrl;
+  const showWordmark = variant === "lockup" && (brand?.showWordmark ?? true);
+  const markClass =
+    "h-9 w-auto max-w-[11rem] shrink-0 object-contain transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-105";
   return (
     <Link
       href="/"
       aria-label="BossBrand — home"
       className={cn("group inline-flex shrink-0 items-center gap-2.5", className)}
     >
-      <Image
-        src="/brand/shield.png"
-        alt=""
-        aria-hidden
-        width={518}
-        height={512}
-        priority
-        className="h-9 w-auto shrink-0 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-105"
-      />
+      {custom ? (
+        /* A plain <img>: the artwork's size isn't known ahead of time, and a
+           logo this small gains nothing from the image optimiser. Two copies
+           when there is a dark-ground version; CSS picks one per context
+           (see --logo-light / --logo-dark in globals.css). */
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={custom}
+            alt=""
+            aria-hidden
+            className={cn(markClass, brand?.logoDarkUrl && "brand-logo--light")}
+          />
+          {brand?.logoDarkUrl && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={brand.logoDarkUrl}
+              alt=""
+              aria-hidden
+              className={cn(markClass, "brand-logo--dark")}
+            />
+          )}
+        </>
+      ) : (
+        <Image
+          src="/brand/shield.png"
+          alt=""
+          aria-hidden
+          width={518}
+          height={512}
+          priority
+          className="h-9 w-auto shrink-0 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-105"
+        />
+      )}
 
-      {variant === "lockup" && (
+      {showWordmark && (
         <span className="flex shrink-0 flex-col">
           <span className="font-display text-[1.15rem] leading-none font-extrabold tracking-[-0.01em]">
             {/* Two spans, no space between them — the lockup is one word split

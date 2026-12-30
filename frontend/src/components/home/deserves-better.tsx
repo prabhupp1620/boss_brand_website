@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { iconByName } from "@/lib/icons";
 import type { ContentBlock, PageSection } from "@/data/site";
 import { SlideBackdrop } from "./slide-backdrop";
+import { TileBackdrop } from "@/components/ui/tile-backdrop";
 
 /**
  * The answer half of the pair.
@@ -64,7 +65,8 @@ export function DeservesBetter({
             const Icon = iconByName(block.icon);
             return (
               <li key={block.title}>
-                <div className="group/ans relative flex h-full gap-4 overflow-hidden rounded-2xl border border-line bg-surface-raised p-5 transition-colors duration-500 ease-[var(--ease-out-expo)] hover:border-accent/45">
+                <div className="group/ans group/tile relative flex h-full gap-4 overflow-hidden rounded-2xl border border-line bg-surface-raised p-5 transition-colors duration-500 ease-[var(--ease-out-expo)] hover:border-accent/45">
+                  <TileBackdrop image={block.imageUrl} icon={Icon} />
                   <span
                     aria-hidden
                     className="pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-accent/[0.06] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover/ans:scale-y-100"

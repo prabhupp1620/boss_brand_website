@@ -143,6 +143,20 @@ interface BasketLine {
   quantities?: Record<string, number>;
 }
 
+/** Design tokens from the studio: 32 hex/alnum chars each, at most 10. */
+function parseDesignTokens(raw: string | undefined): string[] {
+  try {
+    const parsed: unknown = JSON.parse(raw || "[]");
+    if (!Array.isArray(parsed)) return [];
+    const tokens = parsed.filter(
+      (t): t is string => typeof t === "string" && /^[A-Za-z0-9]{32}$/.test(t),
+    );
+    return [...new Set(tokens)].slice(0, 10);
+  } catch {
+    return [];
+  }
+}
+
 /** The basket is a localStorage value, so treat it as untrusted input. */
 function parseBasket(raw: string): BasketLine[] {
   try {
@@ -240,6 +254,7 @@ export async function submitQuote(
     notes: values.notes,
     branding,
     basket,
+    designTokens: parseDesignTokens(text(data, "designTokens")),
     website: text(data, "website"),
     sourcePage: "/quote",
     ...attribution(data),

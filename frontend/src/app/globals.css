@@ -1445,9 +1445,15 @@
   --inverse-border: rgb(255 255 255 / 0.12);
 
   --grid-line: rgb(7 26 47 / 0.05);
+  /* Which logo artwork shows (CRM dark-ground logo). Flipped by every dark
+     context below, restored by tokens-default. */
+  --logo-light: inline-block;
+  --logo-dark: none;
 }
 
 [data-theme="dark"] {
+  --logo-light: none;
+  --logo-dark: inline-block;
   --background: var(--p-inverse);
   --foreground: #ffffff;
   --surface: var(--p-inverse-raised);
@@ -1602,6 +1608,8 @@
  * overrides in the hero, CTA and footer.
  */
 @utility surface-inverse {
+  --logo-light: none;
+  --logo-dark: inline-block;
   background-color: var(--inverse);
   color: var(--inverse-foreground);
 
@@ -1622,6 +1630,8 @@
 }
 
 @utility surface-inverse-raised {
+  --logo-light: none;
+  --logo-dark: inline-block;
   background-color: var(--inverse-raised);
   color: var(--inverse-foreground);
 
@@ -1647,6 +1657,8 @@
  * control needing an overlay variant.
  */
 @utility tokens-inverse {
+  --logo-light: none;
+  --logo-dark: inline-block;
   --foreground: var(--inverse-foreground);
   --muted: var(--inverse-muted);
   --border: var(--inverse-border);
@@ -1675,6 +1687,8 @@
  * the three in step.
  */
 @utility tokens-default {
+  --logo-light: inline-block;
+  --logo-dark: none;
   --background: var(--p-bg);
   --foreground: var(--p-fg);
   --surface: var(--p-surface);
@@ -1688,6 +1702,8 @@
   --grid-line: rgb(7 26 47 / 0.05);
 
   [data-theme="dark"] & {
+    --logo-light: none;
+    --logo-dark: inline-block;
     --background: var(--p-inverse);
     --foreground: #ffffff;
     --surface: var(--p-inverse-raised);
@@ -2555,3 +2571,7 @@
 .hub-pulse {
   animation: hub-pulse 3.4s var(--ease-out-expo) infinite;
 }
+
+/* CRM logo with a dark-ground version: show the one that fits the context. */
+.brand-logo--light { display: var(--logo-light, inline-block); }
+.brand-logo--dark { display: var(--logo-dark, none); }
